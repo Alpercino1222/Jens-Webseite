@@ -87,3 +87,8 @@
 ## WhatsApp Integration
 - [x] Schwimmender WhatsApp-Button hinzufügen
 - [x] Direkte Weiterleitung zu WhatsApp mit Telefonnummer +49 15510 734263
+
+## Hero-Bereich Redesign
+- [x] Neues Bild im Hero-Bereich einsetzen (mit Logo und Jens)
+- [x] Jens Jezusek Badge entfernen
+- [x] J.Company Text entfernen (bereits im neuen Bild vorhanden)

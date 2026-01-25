@@ -257,63 +257,37 @@ export default function QuoteRequest() {
       {/* Main Content */}
       <main className="container py-8">
         <div className="max-w-4xl mx-auto">
-          {/* Hero-Bereich mit SEO-Überschrift */}
+          {/* Hero-Bereich mit Banner-Bild */}
           {currentStep === 0 && (
             <div className="mb-10">
-              <div className="bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/10 rounded-2xl p-6 md:p-8 border border-primary/10">
-                <div className="flex flex-col md:flex-row items-center gap-6 md:gap-8">
-                  {/* Inhaberbild */}
-                  <div className="flex-shrink-0">
-                    <div className="relative">
-                      <img 
-                        src="/inhaber.jpeg" 
-                        alt="Jens Jezusek - Inhaber von J.Company Garten und Gebäudeservice" 
-                        className="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover border-4 border-white shadow-lg"
-                      />
-                      <div className="absolute -bottom-2 -right-2 bg-primary text-white text-xs font-medium px-3 py-1 rounded-full shadow">
-                        Jens Jezusek
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {/* Text-Bereich */}
-                  <div className="text-center md:text-left flex-1">
-                    <div className="mb-2">
-                      <span className="text-3xl md:text-4xl lg:text-5xl font-bold">
-                        <span className="text-primary">J.</span><span className="text-secondary">Company</span>
-                      </span>
-                    </div>
-                    <h1 className="text-xl md:text-2xl lg:text-3xl font-semibold text-foreground mb-3 leading-tight">
-                      Garten- und Gebäudeservice in Sulzbach und Umgebung
-                    </h1>
-                    <p className="text-base md:text-lg text-muted-foreground mb-4 leading-relaxed">
-                      Professionelle Dienstleistungen rund um Garten- und Gebäudeservice. 
-                      Von der regelmäßigen Pflege bis zum zuverlässigen Werterhalt <strong className="text-foreground">Ihrer Immobilie</strong> – 
-                      persönlich, regional und professionell.
-                    </p>
-                    <div className="flex flex-wrap justify-center md:justify-start gap-3 text-sm">
-                      <span className="inline-flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1.5 rounded-full font-medium">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                        </svg>
-                        Kostenlose Anfrage
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 bg-secondary/20 text-secondary px-3 py-1.5 rounded-full font-medium">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                        </svg>
-                        Unverbindliches Angebot
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 bg-accent/10 text-accent-foreground px-3 py-1.5 rounded-full font-medium">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        50 km Umkreis
-                      </span>
-                    </div>
-                  </div>
-                </div>
+              <div className="rounded-2xl overflow-hidden shadow-lg border border-primary/10">
+                <img 
+                  src="/hero-banner.png" 
+                  alt="J.Company - Ihr Partner für Garten- und Gebäudeservice in Sulzbach" 
+                  className="w-full h-auto object-cover"
+                />
+              </div>
+              {/* Trust Badges */}
+              <div className="flex flex-wrap justify-center gap-3 mt-6 text-sm">
+                <span className="inline-flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1.5 rounded-full font-medium">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  Kostenlose Anfrage
+                </span>
+                <span className="inline-flex items-center gap-1.5 bg-secondary/20 text-secondary px-3 py-1.5 rounded-full font-medium">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  Unverbindliches Angebot
+                </span>
+                <span className="inline-flex items-center gap-1.5 bg-accent/10 text-accent-foreground px-3 py-1.5 rounded-full font-medium">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  50 km Umkreis
+                </span>
               </div>
             </div>
           )}
