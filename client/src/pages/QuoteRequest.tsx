@@ -228,16 +228,12 @@ export default function QuoteRequest() {
       <header className="bg-card border-b sticky top-0 z-10">
         <div className="container py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
               <img 
                 src="/logo.jpeg" 
-                alt="J.Company Logo" 
-                className="h-12 w-auto rounded-lg"
+                alt="J.Company Garten und Gebäudeservice Logo" 
+                className="h-16 md:h-20 w-auto"
               />
-              <div className="hidden sm:block">
-                <h1 className="font-semibold text-foreground">J.Company</h1>
-                <p className="text-xs text-muted-foreground">Garten und Gebäudeservice</p>
-              </div>
             </div>
             <div className="flex items-center gap-4">
               <a 
@@ -282,7 +278,12 @@ export default function QuoteRequest() {
                   
                   {/* Text-Bereich */}
                   <div className="text-center md:text-left flex-1">
-                    <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-foreground mb-3 leading-tight">
+                    <div className="mb-2">
+                      <span className="text-3xl md:text-4xl lg:text-5xl font-bold">
+                        <span className="text-primary">J.</span><span className="text-secondary">Company</span>
+                      </span>
+                    </div>
+                    <h1 className="text-xl md:text-2xl lg:text-3xl font-semibold text-foreground mb-3 leading-tight">
                       Garten- und Gebäudeservice in Sulzbach und Umgebung
                     </h1>
                     <p className="text-base md:text-lg text-muted-foreground mb-4 leading-relaxed">
@@ -297,7 +298,7 @@ export default function QuoteRequest() {
                         </svg>
                         Kostenlose Anfrage
                       </span>
-                      <span className="inline-flex items-center gap-1.5 bg-secondary/10 text-secondary-foreground px-3 py-1.5 rounded-full font-medium">
+                      <span className="inline-flex items-center gap-1.5 bg-secondary/20 text-secondary px-3 py-1.5 rounded-full font-medium">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                         </svg>

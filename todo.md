@@ -78,3 +78,9 @@
 - [x] Telefonnummer im Header aktualisieren
 - [x] Leistungsgalerie mit Arbeitsbildern erstellen
 - [x] Vorher/Nachher Referenzbereich hinzufügen
+
+## Logo und Branding
+- [x] Logo aktualisieren (neues Bild)
+- [x] Logo größer darstellen im Header
+- [x] Firmennamen "J.Company" prominenter im Vordergrund
+- [x] Hellblauen Badge "Unverbindliches Angebot" besser sichtbar machen
