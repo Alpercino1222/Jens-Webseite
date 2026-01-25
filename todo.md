@@ -48,3 +48,8 @@
 ## Tests
 - [x] Unit-Tests für tRPC-Procedures
 - [x] Validierungs-Tests
+
+## Hero-Bereich Verbesserungen
+- [x] SEO-starke Überschrift am Anfang der Seite
+- [x] Kurze allgemeine Einleitung zum Angebotsservice
+- [x] Inhaberbild einfügen
