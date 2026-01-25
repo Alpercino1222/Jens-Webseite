@@ -1,0 +1,281 @@
+import { z } from "zod";
+import { publicProcedure, router } from "./_core/trpc";
+import { notifyOwner } from "./_core/notification";
+import { TRPCError } from "@trpc/server";
+
+// Zod Schemas für Validierung
+const serviceTypeSchema = z.enum([
+  'gebaeudereinigung',
+  'gartenpflege',
+  'gartenbau',
+  'rollrasen',
+  'entruempelung',
+]);
+
+const cleaningDetailsSchema = z.object({
+  objectType: z.enum(['privat', 'gewerbe', 'hausverwaltung', 'oeffentlich', '']),
+  cleaningTypes: z.array(z.enum(['unterhaltsreinigung', 'treppenhaus', 'buero', 'glas', 'sonderreinigung'])),
+  frequency: z.enum(['einmalig', 'regelmaessig', '']),
+  sizeDescription: z.string(),
+}).optional();
+
+const gardenDetailsSchema = z.object({
+  objectType: z.enum(['privat', 'gewerbe', '']),
+  gardenSize: z.enum(['klein', 'mittel', 'gross', 'sehr_gross', '']),
+  services: z.array(z.enum([
+    'rasen_maehen', 'hecken_schneiden', 'baeume_schneiden', 'unkraut_entfernen',
+    'bepflanzung', 'bewaesserung', 'neuanlage', 'umgestaltung', 'terrasse', 'wege'
+  ])),
+  frequency: z.enum(['einmalig', 'regelmaessig', '']),
+}).optional();
+
+const clearanceDetailsSchema = z.object({
+  objectType: z.enum(['wohnung', 'haus', 'keller', 'garage', 'gewerbe', '']),
+  size: z.enum(['1_raum', '2_3_raeume', '4_5_raeume', 'mehr_als_5', '']),
+  accessibility: z.enum(['gut', 'eingeschraenkt', 'schwierig', '']),
+  preferredTimeFrame: z.string(),
+}).optional();
+
+const locationSchema = z.object({
+  postalCode: z.string().min(5).max(5),
+  city: z.string().min(1),
+  timeFrame: z.enum(['sofort', '1_2_wochen', '1_monat', 'flexibel', '']),
+});
+
+const contactSchema = z.object({
+  name: z.string().min(1),
+  email: z.string().email(),
+  phone: z.string(),
+  additionalNotes: z.string(),
+});
+
+const quoteRequestSchema = z.object({
+  services: z.array(serviceTypeSchema).min(1),
+  cleaningDetails: cleaningDetailsSchema,
+  gardenDetails: gardenDetailsSchema,
+  clearanceDetails: clearanceDetailsSchema,
+  location: locationSchema,
+  contact: contactSchema,
+});
+
+// Label-Mappings für die E-Mail-Formatierung
+const SERVICE_LABELS: Record<string, string> = {
+  gebaeudereinigung: 'Gebäudereinigung',
+  gartenpflege: 'Gartenpflege',
+  gartenbau: 'Gartenbau und Gartengestaltung',
+  rollrasen: 'Rollrasen verlegen',
+  entruempelung: 'Entrümpelung und Haushaltsauflösung',
+};
+
+const OBJECT_TYPE_LABELS: Record<string, string> = {
+  privat: 'Privat',
+  gewerbe: 'Gewerbe',
+  hausverwaltung: 'Hausverwaltung',
+  oeffentlich: 'Öffentlich',
+};
+
+const CLEANING_TYPE_LABELS: Record<string, string> = {
+  unterhaltsreinigung: 'Unterhaltsreinigung',
+  treppenhaus: 'Treppenhausreinigung',
+  buero: 'Büroreinigung',
+  glas: 'Glasreinigung',
+  sonderreinigung: 'Sonderreinigung',
+};
+
+const FREQUENCY_LABELS: Record<string, string> = {
+  einmalig: 'Einmalig',
+  regelmaessig: 'Regelmäßig',
+};
+
+const GARDEN_SIZE_LABELS: Record<string, string> = {
+  klein: 'Klein (bis 200 m²)',
+  mittel: 'Mittel (200-500 m²)',
+  gross: 'Groß (500-1000 m²)',
+  sehr_gross: 'Sehr groß (über 1000 m²)',
+};
+
+const GARDEN_SERVICE_LABELS: Record<string, string> = {
+  rasen_maehen: 'Rasen mähen',
+  hecken_schneiden: 'Hecken schneiden',
+  baeume_schneiden: 'Bäume/Sträucher schneiden',
+  unkraut_entfernen: 'Unkraut entfernen',
+  bepflanzung: 'Bepflanzung',
+  bewaesserung: 'Bewässerungssystem',
+  neuanlage: 'Neuanlage Garten',
+  umgestaltung: 'Umgestaltung',
+  terrasse: 'Terrasse/Pflasterarbeiten',
+  wege: 'Wege anlegen',
+};
+
+const CLEARANCE_OBJECT_LABELS: Record<string, string> = {
+  wohnung: 'Wohnung',
+  haus: 'Haus',
+  keller: 'Keller',
+  garage: 'Garage',
+  gewerbe: 'Gewerbe',
+};
+
+const CLEARANCE_SIZE_LABELS: Record<string, string> = {
+  '1_raum': '1 Raum',
+  '2_3_raeume': '2-3 Räume',
+  '4_5_raeume': '4-5 Räume',
+  'mehr_als_5': 'Mehr als 5 Räume',
+};
+
+const ACCESSIBILITY_LABELS: Record<string, string> = {
+  gut: 'Gut zugänglich (Erdgeschoss/Aufzug)',
+  eingeschraenkt: 'Eingeschränkt (Treppen)',
+  schwierig: 'Schwierig (enge Treppen/kein Aufzug)',
+};
+
+const TIME_FRAME_LABELS: Record<string, string> = {
+  sofort: 'So schnell wie möglich',
+  '1_2_wochen': 'In 1-2 Wochen',
+  '1_monat': 'Innerhalb eines Monats',
+  flexibel: 'Flexibel / Nach Absprache',
+};
+
+// Funktion zur Formatierung der E-Mail
+function formatQuoteEmail(data: z.infer<typeof quoteRequestSchema>): string {
+  const lines: string[] = [];
+  const timestamp = new Date().toLocaleString('de-DE', {
+    dateStyle: 'full',
+    timeStyle: 'short',
+  });
+
+  lines.push(`📋 NEUE ANGEBOTSANFRAGE`);
+  lines.push(`Eingegangen am: ${timestamp}`);
+  lines.push('');
+  lines.push('═══════════════════════════════════════');
+  lines.push('');
+
+  // Kontaktdaten
+  lines.push('👤 KONTAKTDATEN');
+  lines.push('───────────────────────────────────────');
+  lines.push(`Name: ${data.contact.name}`);
+  lines.push(`E-Mail: ${data.contact.email}`);
+  if (data.contact.phone) {
+    lines.push(`Telefon: ${data.contact.phone}`);
+  }
+  lines.push('');
+
+  // Einsatzort
+  lines.push('📍 EINSATZORT');
+  lines.push('───────────────────────────────────────');
+  lines.push(`PLZ: ${data.location.postalCode}`);
+  lines.push(`Ort: ${data.location.city}`);
+  if (data.location.timeFrame) {
+    lines.push(`Gewünschter Zeitrahmen: ${TIME_FRAME_LABELS[data.location.timeFrame] || data.location.timeFrame}`);
+  }
+  lines.push('');
+
+  // Gewählte Dienstleistungen
+  lines.push('✅ GEWÄHLTE DIENSTLEISTUNGEN');
+  lines.push('───────────────────────────────────────');
+  data.services.forEach(service => {
+    lines.push(`• ${SERVICE_LABELS[service] || service}`);
+  });
+  lines.push('');
+
+  // Gebäudereinigung Details
+  if (data.services.includes('gebaeudereinigung') && data.cleaningDetails) {
+    lines.push('🏢 GEBÄUDEREINIGUNG - DETAILS');
+    lines.push('───────────────────────────────────────');
+    if (data.cleaningDetails.objectType) {
+      lines.push(`Objektart: ${OBJECT_TYPE_LABELS[data.cleaningDetails.objectType] || data.cleaningDetails.objectType}`);
+    }
+    if (data.cleaningDetails.cleaningTypes.length > 0) {
+      lines.push(`Reinigungsarten: ${data.cleaningDetails.cleaningTypes.map(t => CLEANING_TYPE_LABELS[t] || t).join(', ')}`);
+    }
+    if (data.cleaningDetails.frequency) {
+      lines.push(`Häufigkeit: ${FREQUENCY_LABELS[data.cleaningDetails.frequency] || data.cleaningDetails.frequency}`);
+    }
+    if (data.cleaningDetails.sizeDescription) {
+      lines.push(`Größe/Umfang: ${data.cleaningDetails.sizeDescription}`);
+    }
+    lines.push('');
+  }
+
+  // Garten Details
+  const hasGardenServices = data.services.some(s => ['gartenpflege', 'gartenbau', 'rollrasen'].includes(s));
+  if (hasGardenServices && data.gardenDetails) {
+    lines.push('🌳 GARTENARBEITEN - DETAILS');
+    lines.push('───────────────────────────────────────');
+    lines.push(`Dienstleistungen: ${data.services.filter(s => ['gartenpflege', 'gartenbau', 'rollrasen'].includes(s)).map(s => SERVICE_LABELS[s]).join(', ')}`);
+    if (data.gardenDetails.objectType) {
+      lines.push(`Objektart: ${OBJECT_TYPE_LABELS[data.gardenDetails.objectType] || data.gardenDetails.objectType}`);
+    }
+    if (data.gardenDetails.gardenSize) {
+      lines.push(`Gartengröße: ${GARDEN_SIZE_LABELS[data.gardenDetails.gardenSize] || data.gardenDetails.gardenSize}`);
+    }
+    if (data.gardenDetails.services.length > 0) {
+      lines.push(`Gewünschte Leistungen: ${data.gardenDetails.services.map(s => GARDEN_SERVICE_LABELS[s] || s).join(', ')}`);
+    }
+    if (data.gardenDetails.frequency) {
+      lines.push(`Häufigkeit: ${FREQUENCY_LABELS[data.gardenDetails.frequency] || data.gardenDetails.frequency}`);
+    }
+    lines.push('');
+  }
+
+  // Entrümpelung Details
+  if (data.services.includes('entruempelung') && data.clearanceDetails) {
+    lines.push('🗑️ ENTRÜMPELUNG - DETAILS');
+    lines.push('───────────────────────────────────────');
+    if (data.clearanceDetails.objectType) {
+      lines.push(`Objektart: ${CLEARANCE_OBJECT_LABELS[data.clearanceDetails.objectType] || data.clearanceDetails.objectType}`);
+    }
+    if (data.clearanceDetails.size) {
+      lines.push(`Größe: ${CLEARANCE_SIZE_LABELS[data.clearanceDetails.size] || data.clearanceDetails.size}`);
+    }
+    if (data.clearanceDetails.accessibility) {
+      lines.push(`Zugänglichkeit: ${ACCESSIBILITY_LABELS[data.clearanceDetails.accessibility] || data.clearanceDetails.accessibility}`);
+    }
+    if (data.clearanceDetails.preferredTimeFrame) {
+      lines.push(`Gewünschter Zeitraum: ${data.clearanceDetails.preferredTimeFrame}`);
+    }
+    lines.push('');
+  }
+
+  // Zusätzliche Hinweise
+  if (data.contact.additionalNotes) {
+    lines.push('📝 ZUSÄTZLICHE HINWEISE');
+    lines.push('───────────────────────────────────────');
+    lines.push(data.contact.additionalNotes);
+    lines.push('');
+  }
+
+  lines.push('═══════════════════════════════════════');
+  lines.push('');
+  lines.push('Diese Anfrage wurde über die Webseite von');
+  lines.push('J.Company Garten und Gebäudeservice übermittelt.');
+
+  return lines.join('\n');
+}
+
+export const quoteRouter = router({
+  submit: publicProcedure
+    .input(quoteRequestSchema)
+    .mutation(async ({ input }) => {
+      // Formatiere die E-Mail
+      const emailContent = formatQuoteEmail(input);
+      const emailTitle = `Neue Angebotsanfrage über die Webseite – J.Company Garten und Gebäudeservice`;
+
+      // Sende Benachrichtigung an den Inhaber
+      const notificationSent = await notifyOwner({
+        title: emailTitle,
+        content: emailContent,
+      });
+
+      if (!notificationSent) {
+        throw new TRPCError({
+          code: 'INTERNAL_SERVER_ERROR',
+          message: 'Die Anfrage konnte nicht übermittelt werden. Bitte versuchen Sie es später erneut.',
+        });
+      }
+
+      return {
+        success: true,
+        message: 'Ihre Anfrage wurde erfolgreich übermittelt.',
+      };
+    }),
+});

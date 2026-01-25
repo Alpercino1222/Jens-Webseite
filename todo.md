@@ -1,0 +1,50 @@
+# J.Company Angebotsanfrage - TODO
+
+## Design & Styling
+- [x] Logo-Farben (Grün/Blau) als CSS-Variablen definieren
+- [x] Professionelles, vertrauenswürdiges Design umsetzen
+- [x] Responsive Layout für Mobile und Desktop
+- [x] Fortschrittsanzeige für Multi-Step-Formular
+
+## Multi-Step-Formular
+- [x] Schritt 1: Dienstleistungsauswahl (Mehrfachauswahl)
+  - Gebäudereinigung
+  - Gartenpflege
+  - Gartenbau und Gartengestaltung
+  - Rollrasen verlegen
+  - Entrümpelung und Haushaltsauflösung
+- [x] Schritt 2: Dynamische Detailfragen je nach Auswahl
+- [x] Schritt 3: Einsatzort und Zeitrahmen
+- [x] Schritt 4: Kontaktdaten
+- [x] Bestätigungsseite mit Dankesnachricht
+
+## Dynamische Detailfragen
+- [x] Gebäudereinigung: Objektart, Reinigungsart, Regelmäßigkeit, Größe
+- [x] Gartenpflege/Gartenbau/Rollrasen: Objektart, Gartengröße, Leistungen, Regelmäßigkeit
+- [x] Entrümpelung: Objektart, Größe/Räume, Zugänglichkeit, Zeitraum
+
+## Einsatzort
+- [x] PLZ-Eingabe
+- [x] Ort-Eingabe
+- [x] Gewünschter Ausführungszeitraum
+
+## Kontaktdaten
+- [x] Name (Pflichtfeld)
+- [x] E-Mail-Adresse (Pflichtfeld)
+- [x] Telefonnummer (optional)
+- [x] Freitext-Feld für zusätzliche Hinweise
+
+## Backend & E-Mail
+- [x] tRPC-Procedure für Formular-Übermittlung
+- [x] E-Mail-Versand an Inhaber
+- [x] Strukturierte E-Mail mit allen Angaben
+- [x] Betreff: "Neue Angebotsanfrage über die Webseite – J.Company"
+
+## Validierung
+- [x] Formular-Validierung für alle Pflichtfelder
+- [x] E-Mail-Format-Validierung
+- [x] Fehlerbehandlung und Fehlermeldungen
+
+## Tests
+- [x] Unit-Tests für tRPC-Procedures
+- [x] Validierungs-Tests
