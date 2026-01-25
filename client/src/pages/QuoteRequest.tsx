@@ -283,9 +283,9 @@ export default function QuoteRequest() {
                       Garten- und Gebäudeservice in Sulzbach und Umgebung
                     </h1>
                     <p className="text-base md:text-lg text-muted-foreground mb-4 leading-relaxed">
-                      Professionelle Dienstleistungen für Ihren Garten und Ihr Gebäude – 
-                      von der regelmäßigen Pflege bis zur kompletten Neugestaltung. 
-                      <strong className="text-foreground">Persönlich, zuverlässig und regional.</strong>
+                      Professionelle Dienstleistungen rund um Garten- und Gebäudeservice. 
+                      Von der regelmäßigen Pflege bis zum zuverlässigen Werterhalt <strong className="text-foreground">Ihrer Immobilie</strong> – 
+                      persönlich, regional und professionell.
                     </p>
                     <div className="flex flex-wrap justify-center md:justify-start gap-3 text-sm">
                       <span className="inline-flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1.5 rounded-full font-medium">

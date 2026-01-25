@@ -61,3 +61,6 @@
 
 ## Inhaberinformationen
 - [x] Inhabername auf Jens Jezusek aktualisieren
+
+## Textanpassungen
+- [x] Hero-Beschreibungstext aktualisieren: "Professionelle Dienstleistungen rund um Garten- und Gebäudeservice. Von der regelmäßigen Pflege bis zum zuverlässigen Werterhalt Ihrer Immobilie – persönlich, regional und professionell."
