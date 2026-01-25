@@ -29,7 +29,7 @@ export function LocationForm({ location, onChange, errors }: LocationFormProps) 
           Wo sollen wir tätig werden?
         </h2>
         <p className="text-muted-foreground">
-          Unser Einsatzgebiet umfasst Sulzbach und einen Umkreis von ca. 25 km.
+          Unser Einsatzgebiet umfasst Sulzbach und einen Umkreis von ca. 50 km.
         </p>
       </div>
 
@@ -45,7 +45,7 @@ export function LocationForm({ location, onChange, errors }: LocationFormProps) 
             <Info className="h-4 w-4 text-primary" />
             <AlertDescription>
               J.Company Garten und Gebäudeservice hat seinen Sitz in <strong>Sulzbach</strong> und ist 
-              im Umkreis von ca. <strong>25 km</strong> tätig.
+              im Umkreis von ca. <strong>50 km</strong> tätig.
             </AlertDescription>
           </Alert>
 

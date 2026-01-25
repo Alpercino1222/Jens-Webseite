@@ -62,7 +62,7 @@ export function CleaningDetailsForm({ details, onChange }: CleaningDetailsFormPr
         {/* Art der Reinigung */}
         <div className="space-y-3">
           <Label className="text-base font-medium">Art der Reinigung (Mehrfachauswahl möglich)</Label>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {cleaningTypes.map((type) => (
               <div key={type} className="flex items-center space-x-2">
                 <Checkbox

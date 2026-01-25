@@ -64,3 +64,9 @@
 
 ## Textanpassungen
 - [x] Hero-Beschreibungstext aktualisieren: "Professionelle Dienstleistungen rund um Garten- und Gebäudeservice. Von der regelmäßigen Pflege bis zum zuverlässigen Werterhalt Ihrer Immobilie – persönlich, regional und professionell."
+
+## Einsatzgebiet
+- [x] Einsatzradius von 25 km auf 50 km aktualisieren
+
+## Mobile Layout Bugs
+- [x] Textüberlappung bei Reinigungsarten in mobiler Ansicht beheben
