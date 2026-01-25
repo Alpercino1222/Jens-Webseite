@@ -84,3 +84,6 @@
 - [x] Logo größer darstellen im Header
 - [x] Firmennamen "J.Company" prominenter im Vordergrund
 - [x] Hellblauen Badge "Unverbindliches Angebot" besser sichtbar machen
+## WhatsApp Integration
+- [x] Schwimmender WhatsApp-Button hinzufügen
+- [x] Direkte Weiterleitung zu WhatsApp mit Telefonnummer +49 15510 734263
