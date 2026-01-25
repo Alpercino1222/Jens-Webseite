@@ -70,3 +70,11 @@
 
 ## Mobile Layout Bugs
 - [x] Textüberlappung bei Reinigungsarten in mobiler Ansicht beheben
+
+## Rechtliche Seiten
+- [x] Impressum-Seite erstellen
+- [x] Datenschutzerklärung erstellen
+- [x] Footer mit Links zu Impressum und Datenschutz
+- [x] Telefonnummer im Header aktualisieren
+- [x] Leistungsgalerie mit Arbeitsbildern erstellen
+- [x] Vorher/Nachher Referenzbereich hinzufügen

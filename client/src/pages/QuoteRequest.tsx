@@ -10,6 +10,9 @@ import { ContactForm } from '@/components/steps/ContactForm';
 import { Summary } from '@/components/steps/Summary';
 import { SuccessMessage } from '@/components/steps/SuccessMessage';
 import { Testimonials } from '@/components/Testimonials';
+import { ServiceGallery } from '@/components/ServiceGallery';
+import { BeforeAfter } from '@/components/BeforeAfter';
+import { Link } from 'wouter';
 import { trpc } from '@/lib/trpc';
 import { toast } from 'sonner';
 import {
@@ -238,13 +241,13 @@ export default function QuoteRequest() {
             </div>
             <div className="flex items-center gap-4">
               <a 
-                href="tel:+4961aborXXXXXXX" 
+                href="tel:+4915510734263" 
                 className="hidden md:flex items-center gap-2 text-sm font-medium text-foreground hover:text-primary transition-colors"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                 </svg>
-                Jetzt anrufen
+                +49 15510 734263
               </a>
               <div className="text-right">
                 <p className="text-sm font-medium text-primary">Angebotsanfrage</p>
@@ -436,12 +439,73 @@ export default function QuoteRequest() {
 
           {/* Kundenbewertungen - nur auf der ersten Seite */}
           {currentStep === 0 && (
-            <div className="mt-12">
-              <Testimonials />
-            </div>
+            <>
+              <div className="mt-12">
+                <ServiceGallery />
+              </div>
+              <div className="mt-12">
+                <BeforeAfter />
+              </div>
+              <div className="mt-12">
+                <Testimonials />
+              </div>
+            </>
           )}
         </div>
       </main>
+
+      {/* Footer */}
+      <footer className="bg-card border-t mt-16">
+        <div className="container py-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {/* Kontakt */}
+            <div>
+              <h3 className="font-semibold text-foreground mb-3">Kontakt</h3>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <p><strong>Jens Jezusek</strong></p>
+                <p>Hochstraße 37</p>
+                <p>66280 Sulzbach/Saar</p>
+                <p className="mt-3">
+                  <a href="tel:+4915510734263" className="text-primary hover:underline">
+                    +49 15510 734263
+                  </a>
+                </p>
+              </div>
+            </div>
+
+            {/* Öffnungszeiten */}
+            <div>
+              <h3 className="font-semibold text-foreground mb-3">Öffnungszeiten</h3>
+              <div className="space-y-1 text-sm text-muted-foreground">
+                <p>Mo – Fr: 08:00 – 19:00 Uhr</p>
+                <p>Sa: 08:00 – 15:00 Uhr</p>
+                <p>So: Geschlossen</p>
+              </div>
+            </div>
+
+            {/* Rechtliches */}
+            <div>
+              <h3 className="font-semibold text-foreground mb-3">Rechtliches</h3>
+              <div className="space-y-2 text-sm">
+                <p>
+                  <Link href="/impressum" className="text-muted-foreground hover:text-primary transition-colors">
+                    Impressum
+                  </Link>
+                </p>
+                <p>
+                  <Link href="/datenschutz" className="text-muted-foreground hover:text-primary transition-colors">
+                    Datenschutzerklärung
+                  </Link>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t mt-8 pt-6 text-center text-sm text-muted-foreground">
+            <p>© {new Date().getFullYear()} J.Company Garten und Gebäudeservice. Alle Rechte vorbehalten.</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
