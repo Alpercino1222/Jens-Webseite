@@ -9,6 +9,7 @@ import { LocationForm } from '@/components/steps/LocationForm';
 import { ContactForm } from '@/components/steps/ContactForm';
 import { Summary } from '@/components/steps/Summary';
 import { SuccessMessage } from '@/components/steps/SuccessMessage';
+import { Testimonials } from '@/components/Testimonials';
 import { trpc } from '@/lib/trpc';
 import { toast } from 'sonner';
 import {
@@ -56,6 +57,7 @@ const initialContactData: ContactData = {
   email: '',
   phone: '',
   additionalNotes: '',
+  privacyAccepted: false,
 };
 
 export default function QuoteRequest() {
@@ -71,7 +73,7 @@ export default function QuoteRequest() {
 
   // Validation errors
   const [locationErrors, setLocationErrors] = useState<{ postalCode?: string; city?: string }>({});
-  const [contactErrors, setContactErrors] = useState<{ name?: string; email?: string; phone?: string }>({});
+  const [contactErrors, setContactErrors] = useState<{ name?: string; email?: string; phone?: string; privacy?: string }>({});
 
   // tRPC mutation
   const submitQuote = trpc.quote.submit.useMutation({
@@ -114,7 +116,7 @@ export default function QuoteRequest() {
   };
 
   const validateContact = (): boolean => {
-    const errors: { name?: string; email?: string; phone?: string } = {};
+    const errors: { name?: string; email?: string; phone?: string; privacy?: string } = {};
     
     if (!contact.name.trim()) {
       errors.name = 'Bitte geben Sie Ihren Namen ein.';
@@ -128,6 +130,10 @@ export default function QuoteRequest() {
     
     if (contact.phone && !/^[\d\s\-+()]+$/.test(contact.phone)) {
       errors.phone = 'Bitte geben Sie eine gültige Telefonnummer ein.';
+    }
+
+    if (!contact.privacyAccepted) {
+      errors.privacy = 'Bitte stimmen Sie der Datenschutzerklärung zu.';
     }
     
     setContactErrors(errors);
@@ -230,9 +236,20 @@ export default function QuoteRequest() {
                 <p className="text-xs text-muted-foreground">Garten und Gebäudeservice</p>
               </div>
             </div>
-            <div className="text-right">
-              <p className="text-sm font-medium text-primary">Angebotsanfrage</p>
-              <p className="text-xs text-muted-foreground">Sulzbach und Umgebung</p>
+            <div className="flex items-center gap-4">
+              <a 
+                href="tel:+4961aborXXXXXXX" 
+                className="hidden md:flex items-center gap-2 text-sm font-medium text-foreground hover:text-primary transition-colors"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+                Jetzt anrufen
+              </a>
+              <div className="text-right">
+                <p className="text-sm font-medium text-primary">Angebotsanfrage</p>
+                <p className="text-xs text-muted-foreground">Sulzbach und Umgebung</p>
+              </div>
             </div>
           </div>
         </div>
@@ -251,11 +268,11 @@ export default function QuoteRequest() {
                     <div className="relative">
                       <img 
                         src="/inhaber.jpeg" 
-                        alt="Inhaber von J.Company Garten und Gebäudeservice" 
+                        alt="Jens Jezusek - Inhaber von J.Company Garten und Gebäudeservice" 
                         className="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover border-4 border-white shadow-lg"
                       />
                       <div className="absolute -bottom-2 -right-2 bg-primary text-white text-xs font-medium px-3 py-1 rounded-full shadow">
-                        Inhaber
+                        Jens Jezusek
                       </div>
                     </div>
                   </div>
@@ -416,6 +433,13 @@ export default function QuoteRequest() {
               <strong>Keine automatische Preisberechnung</strong> – Sie erhalten ein persönliches Angebot vom Inhaber.
             </p>
           </div>
+
+          {/* Kundenbewertungen - nur auf der ersten Seite */}
+          {currentStep === 0 && (
+            <div className="mt-12">
+              <Testimonials />
+            </div>
+          )}
         </div>
       </main>
     </div>

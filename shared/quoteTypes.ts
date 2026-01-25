@@ -148,6 +148,7 @@ export interface ContactData {
   email: string;
   phone: string;
   additionalNotes: string;
+  privacyAccepted: boolean;
 }
 
 export interface QuoteRequestData {

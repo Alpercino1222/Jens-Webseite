@@ -2,8 +2,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
 import { ContactData } from '../../../../shared/quoteTypes';
-import { User, Mail, Phone, MessageSquare } from 'lucide-react';
+import { User, Mail, Phone, MessageSquare, Shield } from 'lucide-react';
 
 interface ContactFormProps {
   contact: ContactData;
@@ -12,6 +13,7 @@ interface ContactFormProps {
     name?: string;
     email?: string;
     phone?: string;
+    privacy?: string;
   };
 }
 
@@ -108,6 +110,37 @@ export function ContactForm({ contact, onChange, errors }: ContactFormProps) {
               onChange={(e) => onChange({ ...contact, additionalNotes: e.target.value })}
               className="min-h-[120px]"
             />
+          </div>
+
+          {/* Datenschutz-Checkbox */}
+          <div className="pt-4 border-t">
+            <div className="flex items-start gap-3">
+              <Checkbox
+                id="privacy"
+                checked={contact.privacyAccepted}
+                onCheckedChange={(checked) => 
+                  onChange({ ...contact, privacyAccepted: checked === true })
+                }
+                className={errors?.privacy ? 'border-destructive' : ''}
+              />
+              <div className="space-y-1">
+                <Label 
+                  htmlFor="privacy" 
+                  className="text-sm font-normal leading-relaxed cursor-pointer"
+                >
+                  <span className="flex items-center gap-2 font-medium mb-1">
+                    <Shield className="w-4 h-4 text-primary" />
+                    Datenschutzerklärung <span className="text-destructive">*</span>
+                  </span>
+                  Ich habe die Datenschutzhinweise zur Kenntnis genommen und bin damit einverstanden, 
+                  dass meine Daten zur Bearbeitung meiner Anfrage und zur Kontaktaufnahme verwendet werden. 
+                  Meine Daten werden nicht an Dritte weitergegeben.
+                </Label>
+                {errors?.privacy && (
+                  <p className="text-sm text-destructive">{errors.privacy}</p>
+                )}
+              </div>
+            </div>
           </div>
         </CardContent>
       </Card>

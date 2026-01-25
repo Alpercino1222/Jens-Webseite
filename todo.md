@@ -53,3 +53,11 @@
 - [x] SEO-starke Überschrift am Anfang der Seite
 - [x] Kurze allgemeine Einleitung zum Angebotsservice
 - [x] Inhaberbild einfügen
+
+## Weitere Verbesserungen
+- [x] Telefonnummer im Header (klickbar)
+- [x] Kundenbewertungen/Referenzen-Bereich
+- [x] Datenschutz-Checkbox vor Absenden
+
+## Inhaberinformationen
+- [x] Inhabername auf Jens Jezusek aktualisieren
