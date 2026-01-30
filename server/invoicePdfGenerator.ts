@@ -1,6 +1,6 @@
 import PDFDocument from "pdfkit";
 import { getDb } from "./db";
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { invoices, requests } from "../drizzle/schema";
 
 interface LineItem {
@@ -31,57 +31,63 @@ export async function generateInvoicePDF(invoiceId: number): Promise<Buffer> {
   // Lade Request für Kundendaten
   const request = invoice.requestId ? await db.select().from(requests).where(eq(requests.id, invoice.requestId)).limit(1).then((rows: any[]) => rows[0]) : null;
 
-  // Erstelle PDF Document
+  // Erstelle PDF Document mit größerem Margin
   const doc = new PDFDocument({
     size: "A4",
-    margin: 50,
+    margin: 40,
   });
 
   // Buffer für PDF
   const chunks: Buffer[] = [];
   doc.on("data", (chunk: any) => chunks.push(chunk));
 
-  // Header mit Firmenname
-  doc.fontSize(24).font("Helvetica-Bold").text("J.Company", 50, 50);
-  doc.fontSize(10).font("Helvetica").text("Garten und Gebäudeservice", 50, 80);
-  doc.fontSize(9).text("Sulzbach und Umgebung", 50, 95);
-  doc.fontSize(9).text("+49 15510 734263", 50, 110);
+  // ===== HEADER BEREICH =====
+  // Firmenname und Info (links)
+  doc.fontSize(20).font("Helvetica-Bold").text("J.Company", 40, 40);
+  doc.fontSize(9).font("Helvetica").text("Garten und Gebäudeservice", 40, 65);
+  doc.fontSize(8).text("Sulzbach und Umgebung", 40, 75);
+  doc.fontSize(8).text("Tel: +49 15510 734263", 40, 85);
 
-  // Rechnungsnummer und Datum
-  doc.fontSize(14).font("Helvetica-Bold").text("Rechnung", 400, 50);
-  doc.fontSize(10).font("Helvetica");
-  doc.text(`Rechnungsnummer: ${invoice.invoiceNumber}`, 400, 80);
-  doc.text(`Datum: ${new Date(invoice.invoiceDate).toLocaleDateString("de-DE")}`, 400, 95);
-  doc.text(`Fällig: ${new Date(invoice.dueDate).toLocaleDateString("de-DE")}`, 400, 110);
+  // Rechnungstitel und Nummer (rechts)
+  doc.fontSize(16).font("Helvetica-Bold").text("RECHNUNG", 400, 40);
+  doc.fontSize(9).font("Helvetica");
+  doc.text(`Rechnungsnummer: ${invoice.invoiceNumber}`, 400, 65);
+  doc.text(`Rechnungsdatum: ${new Date(invoice.invoiceDate).toLocaleDateString("de-DE")}`, 400, 75);
+  doc.text(`Fälligkeitsdatum: ${new Date(invoice.dueDate).toLocaleDateString("de-DE")}`, 400, 85);
 
-  // Kundendaten
-  doc.fontSize(12).font("Helvetica-Bold").text("Rechnungsempfänger:", 50, 160);
-  doc.fontSize(10).font("Helvetica");
-  doc.text(invoice.customerName, 50, 180);
-  if (invoice.customerPhone) doc.text(invoice.customerPhone, 50, 195);
-  doc.text(`${invoice.customerPostalCode} ${invoice.customerCity}`, 50, 210);
-  if (invoice.customerEmail) doc.text(invoice.customerEmail, 50, 225);
+  // ===== KUNDENDATEN BEREICH =====
+  doc.fontSize(10).font("Helvetica-Bold").text("Rechnungsempfänger:", 40, 110);
+  doc.fontSize(9).font("Helvetica");
+  doc.text(invoice.customerName, 40, 128);
+  if (invoice.customerPhone) {
+    doc.text(`Tel: ${invoice.customerPhone}`, 40, 140);
+  }
+  doc.text(`${invoice.customerPostalCode} ${invoice.customerCity}`, 40, 152);
+  if (invoice.customerEmail) {
+    doc.text(invoice.customerEmail, 40, 164);
+  }
 
-  // Tabelle mit Positionen
-  const tableTop = 280;
-  const col1 = 50;
-  const col2 = 300;
-  const col3 = 450;
-  const col4 = 520;
+  // ===== TABELLE MIT POSITIONEN =====
+  const tableTop = 190;
+  const col1 = 40;      // Beschreibung
+  const col2 = 350;     // Menge
+  const col3 = 420;     // Preis
+  const col4 = 520;     // Gesamt
 
-  // Tabellenkopf
-  doc.fontSize(10).font("Helvetica-Bold");
-  doc.text("Beschreibung", col1, tableTop);
-  doc.text("Menge", col2, tableTop);
-  doc.text("Preis", col3, tableTop);
-  doc.text("Gesamt", col4, tableTop);
+  // Tabellenkopf mit Hintergrund
+  doc.rect(40, tableTop, 520, 20).fill("#f0f0f0");
+  doc.fontSize(9).font("Helvetica-Bold").fillColor("#000000");
+  doc.text("Beschreibung", col1 + 5, tableTop + 5);
+  doc.text("Menge", col2 + 5, tableTop + 5);
+  doc.text("Preis", col3 + 5, tableTop + 5);
+  doc.text("Gesamt", col4 + 5, tableTop + 5);
 
   // Trennlinie
-  doc.moveTo(50, tableTop + 15).lineTo(550, tableTop + 15).stroke();
+  doc.moveTo(40, tableTop + 20).lineTo(560, tableTop + 20).stroke();
 
   // Positionen
-  doc.fontSize(10).font("Helvetica");
-  let currentY = tableTop + 25;
+  doc.fontSize(9).font("Helvetica");
+  let currentY = tableTop + 28;
   let subtotal = 0;
 
   if (items && items.length > 0) {
@@ -92,37 +98,46 @@ export async function generateInvoicePDF(invoiceId: number): Promise<Buffer> {
       const total = quantity * unitPrice;
       subtotal += total;
 
-      doc.text(description, col1, currentY, { width: 200, height: 40 });
-      doc.text(quantity.toString(), col2, currentY);
-      doc.text(`€ ${(unitPrice / 100).toFixed(2)}`, col3, currentY);
-      doc.text(`€ ${(total / 100).toFixed(2)}`, col4, currentY);
+      // Text mit Umbruch für lange Beschreibungen
+      const descLines = doc.widthOfString(description) > 280 
+        ? description.match(/.{1,40}/g) || [] 
+        : [description];
+      
+      doc.text(description, col1 + 5, currentY, { width: 280, height: 30 });
+      doc.text(quantity.toString(), col2 + 5, currentY);
+      doc.text(`€ ${(unitPrice / 100).toFixed(2)}`, col3 + 5, currentY);
+      doc.text(`€ ${(total / 100).toFixed(2)}`, col4 + 5, currentY);
 
-      currentY += 40;
+      currentY += 30;
     }
   }
 
   // Trennlinie vor Summen
-  doc.moveTo(50, currentY).lineTo(550, currentY).stroke();
-  currentY += 15;
+  doc.moveTo(40, currentY).lineTo(560, currentY).stroke();
+  currentY += 10;
 
-  // Summen
-  doc.fontSize(10).font("Helvetica");
-  doc.text("Zwischensumme:", col3, currentY);
-  doc.text(`€ ${(invoice.subtotal / 100).toFixed(2)}`, col4, currentY);
+  // ===== SUMMEN BEREICH =====
+  doc.fontSize(9).font("Helvetica");
+  
+  // Zwischensumme
+  doc.text("Zwischensumme:", col3 + 5, currentY);
+  doc.text(`€ ${(invoice.subtotal / 100).toFixed(2)}`, col4 + 5, currentY);
+  
+  currentY += 18;
+  doc.text("Steuer (19%):", col3 + 5, currentY);
+  doc.text(`€ ${(invoice.tax / 100).toFixed(2)}`, col4 + 5, currentY);
 
-  currentY += 20;
-  doc.text("Steuer (19%):", col3, currentY);
-  doc.text(`€ ${(invoice.tax / 100).toFixed(2)}`, col4, currentY);
+  currentY += 25;
+  // Gesamtbetrag mit Hintergrund
+  doc.rect(40, currentY - 5, 520, 25).fill("#e8f5e9");
+  doc.fontSize(11).font("Helvetica-Bold").fillColor("#000000");
+  doc.text("GESAMTBETRAG:", col3 + 5, currentY);
+  doc.text(`€ ${(invoice.total / 100).toFixed(2)}`, col4 + 5, currentY);
 
-  currentY += 20;
-  doc.fontSize(12).font("Helvetica-Bold");
-  doc.text("Gesamtbetrag:", col3, currentY);
-  doc.text(`€ ${(invoice.total / 100).toFixed(2)}`, col4, currentY);
-
-  // Footer
+  // ===== FOOTER =====
   doc.fontSize(8).font("Helvetica").text(
     "Vielen Dank für Ihr Vertrauen!",
-    50,
+    40,
     750,
     { align: "center" }
   );

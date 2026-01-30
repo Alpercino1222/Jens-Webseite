@@ -57,7 +57,7 @@ export function InvoicesPage() {
     return labels[status] || status;
   };
 
-  const handleDownloadPDF = async (invoiceId: number) => {
+  const handleDownloadPDF = async (invoiceId: number, openInBrowser: boolean = false) => {
     try {
       setDownloadingInvoiceId(invoiceId);
       
@@ -75,17 +75,25 @@ export function InvoicesPage() {
       }
 
       const blob = await response.blob();
-      
       const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `Rechnung_${invoiceId}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
       
-      toast.success("PDF erfolgreich heruntergeladen");
+      if (openInBrowser) {
+        // Öffne PDF im Browser
+        window.open(url, '_blank');
+        toast.success("PDF wird im Browser geöffnet");
+      } else {
+        // Download PDF
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `Rechnung_${invoiceId}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        toast.success("PDF erfolgreich heruntergeladen");
+      }
+      
+      // URL nach kurzer Verzögerung freigeben
+      setTimeout(() => URL.revokeObjectURL(url), 100);
     } catch (error) {
       console.error("Fehler beim PDF-Download:", error);
       toast.error("Fehler beim Download");
@@ -164,12 +172,21 @@ export function InvoicesPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => handleDownloadPDF(invoice.id)}
+                        onClick={() => handleDownloadPDF(invoice.id, false)}
                         disabled={downloadingInvoiceId === invoice.id}
                         className="gap-2"
                       >
                         <Download className="w-4 h-4" />
-                        {downloadingInvoiceId === invoice.id ? "Wird geladen..." : "PDF"}
+                        {downloadingInvoiceId === invoice.id ? "Wird geladen..." : "Herunterladen"}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleDownloadPDF(invoice.id, true)}
+                        disabled={downloadingInvoiceId === invoice.id}
+                        className="gap-2"
+                      >
+                        {downloadingInvoiceId === invoice.id ? "Wird geladen..." : "Im Browser öffnen"}
                       </Button>
                     </div>
                   </div>
