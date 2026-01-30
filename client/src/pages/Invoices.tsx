@@ -4,14 +4,17 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { trpc } from "@/lib/trpc";
 import { format } from "date-fns";
 import { de } from "date-fns/locale";
 import { Plus, Search, Download } from "lucide-react";
+import { InvoiceEditor } from "@/components/InvoiceEditor";
 
 export function InvoicesPage() {
   const [selectedRequestId, setSelectedRequestId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [showInvoiceEditor, setShowInvoiceEditor] = useState(false);
 
   // Hole alle Anfragen
   const requestsQuery = trpc.dashboard.getRequests.useQuery();
@@ -29,6 +32,8 @@ export function InvoicesPage() {
     req.contactName.toLowerCase().includes(searchTerm.toLowerCase()) ||
     req.contactEmail.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  const selectedRequest = requests.find(r => r.id === selectedRequestId);
 
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
@@ -56,15 +61,20 @@ export function InvoicesPage() {
         {/* Header */}
         <div className="flex justify-between items-center">
           <h1 className="text-3xl font-bold">Rechnungen</h1>
-          <Button size="lg" className="gap-2">
+          <Button 
+            size="lg" 
+            className="gap-2"
+            onClick={() => setShowInvoiceEditor(true)}
+            disabled={!selectedRequestId}
+          >
             <Plus className="w-4 h-4" />
             Neue Rechnung
           </Button>
         </div>
 
-        <div className="grid grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Anfragen Liste */}
-          <Card className="p-6">
+          <Card className="p-4 md:p-6">
             <h2 className="text-lg font-semibold mb-4">Anfragen</h2>
 
             {/* Suchfeld */}
@@ -74,30 +84,28 @@ export function InvoicesPage() {
                 placeholder="Suchen..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+                className="pl-10 text-sm"
               />
             </div>
 
-            {/* Anfragen Liste */}
+            {/* Anfragen */}
             <div className="space-y-2 max-h-96 overflow-y-auto">
               {filteredRequests.length === 0 ? (
-                <p className="text-sm text-gray-500 text-center py-4">
-                  Keine Anfragen gefunden
-                </p>
+                <p className="text-sm text-gray-500">Keine Anfragen gefunden</p>
               ) : (
                 filteredRequests.map((req) => (
                   <button
                     key={req.id}
                     onClick={() => setSelectedRequestId(req.id)}
-                    className={`w-full text-left p-3 rounded-lg transition ${
+                    className={`w-full text-left p-2 md:p-3 rounded-lg border-2 transition break-words ${
                       selectedRequestId === req.id
-                        ? "bg-blue-100 border-2 border-blue-500"
-                        : "bg-gray-50 hover:bg-gray-100 border border-gray-200"
+                        ? "border-blue-500 bg-blue-50"
+                        : "border-gray-200 hover:border-gray-300"
                     }`}
                   >
-                    <p className="font-medium text-sm">{req.contactName}</p>
-                    <p className="text-xs text-gray-600">{req.contactEmail}</p>
-                    <p className="text-xs text-gray-500 mt-1">
+                    <p className="font-semibold text-xs md:text-sm break-words">{req.contactName}</p>
+                    <p className="text-xs text-gray-600 break-all">{req.contactEmail}</p>
+                    <p className="text-xs text-gray-500">
                       {format(new Date(req.createdAt), "dd.MM.yyyy", {
                         locale: de,
                       })}
@@ -109,7 +117,7 @@ export function InvoicesPage() {
           </Card>
 
           {/* Rechnungen Liste */}
-          <div className="col-span-2">
+          <div className="md:col-span-2">
             {selectedRequestId ? (
               <Card className="p-6">
                 <h2 className="text-lg font-semibold mb-4">
@@ -121,7 +129,7 @@ export function InvoicesPage() {
                     <p className="text-gray-500 mb-4">
                       Noch keine Rechnungen erstellt
                     </p>
-                    <Button size="sm">Neue Rechnung erstellen</Button>
+                    <Button size="sm" onClick={() => setShowInvoiceEditor(true)}>Neue Rechnung erstellen</Button>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -173,6 +181,29 @@ export function InvoicesPage() {
             )}
           </div>
         </div>
+
+        {/* Invoice Editor Dialog */}
+        {selectedRequest && (
+          <Dialog open={showInvoiceEditor} onOpenChange={setShowInvoiceEditor}>
+            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Neue Rechnung erstellen</DialogTitle>
+              </DialogHeader>
+              <InvoiceEditor 
+                requestId={selectedRequestId!}
+                customerName={selectedRequest.contactName}
+                customerEmail={selectedRequest.contactEmail}
+                customerPhone={selectedRequest.contactPhone || undefined}
+                customerPostalCode={selectedRequest.postalCode}
+                customerCity={selectedRequest.city}
+                onSave={() => {
+                  setShowInvoiceEditor(false);
+                  invoicesQuery.refetch();
+                }}
+              />
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
     </DashboardLayout>
   );

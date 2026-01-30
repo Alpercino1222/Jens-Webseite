@@ -224,3 +224,8 @@
 ## Bugs & Änderungen
 - [x] Dashboard zeigt keine Veränderungen - Dashboard in DashboardLayout integriert
 - [x] "Angebotsanfrage" in "Garten- und Gebäudeservice" geändert
+
+
+## Bugs zu beheben
+- [x] "Neue Rechnung erstellen"-Button funktioniert nicht - Modal/Editor öffnet sich jetzt
+- [x] Mobile Lesbarkeit: Namen in der Anfragen-Liste sind abgeschnitten - verbessert mit break-words und responsiven Padding
