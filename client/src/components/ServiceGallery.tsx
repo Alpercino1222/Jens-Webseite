@@ -9,7 +9,7 @@ const services = [
   {
     title: 'Gartenpflege',
     description: 'Wir bieten fachgerechte Gartenpflege und professionelle Gartenbauarbeiten. Von der regelmäßigen Pflege bis zur Neugestaltung sorgen wir für gepflegte, ansprechende Grünflächen.',
-    image: '/service-garden.jpg',
+    image: '/gartenpflege.png',
   },
   {
     title: 'Rollrasen verlegen',
@@ -19,7 +19,7 @@ const services = [
   {
     title: 'Entrümpelung',
     description: 'Wir bieten zuverlässige Entrümpelungen von Wohnungen, Häusern, Kellern und Gewerbeobjekten. Schnell, diskret und fachgerecht sorgen wir für Ordnung und eine besenreine Übergabe.',
-    image: '/service-cleaning.jpg',
+    image: '/entruempelung.png',
   },
 ];
 
