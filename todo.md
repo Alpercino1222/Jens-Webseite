@@ -229,3 +229,14 @@
 ## Bugs zu beheben
 - [x] "Neue Rechnung erstellen"-Button funktioniert nicht - Modal/Editor öffnet sich jetzt
 - [x] Mobile Lesbarkeit: Namen in der Anfragen-Liste sind abgeschnitten - verbessert mit break-words und responsiven Padding
+
+
+## Nächste Phase - Rechnungs-Verbesserungen
+- [x] Modernes Rechnungs-Design mit J-Company Logo (invoiceExportModern.ts)
+- [x] Firmeninhaber-Daten auf Rechnung (Name, Adresse, Logo)
+- [x] Auto-Befüllung der Positionen aus Anfrage-Services
+- [ ] PDF-Download funktionsfähig (in Arbeit)
+- [ ] Word-Download funktionsfähig (in Arbeit)
+- [ ] E-Mail-Versand für Rechnungen
+- [ ] Vercel-Deployment vorbereiten
+- [x] Konfigurierbare Firmen-Einstellungen (invoiceConfig.ts für zukünftige Kunden)

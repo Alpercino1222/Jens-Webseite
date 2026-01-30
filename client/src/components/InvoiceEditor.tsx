@@ -55,7 +55,7 @@ export function InvoiceEditor({
   const [invoice, setInvoice] = useState<InvoiceData>({
     invoiceNumber: "",
     invoiceDate: new Date(),
-    dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000), // 14 Tage
+    dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
     customerName,
     customerEmail,
     customerPhone,
@@ -75,8 +75,11 @@ export function InvoiceEditor({
     status: "draft",
   });
 
+  const [servicesLoaded, setServicesLoaded] = useState(false);
+
   const generateNumber = trpc.invoice.generateNumber.useQuery();
   const createInvoice = trpc.invoice.create.useMutation();
+  const requestQuery = trpc.dashboard.getRequests.useQuery();
   const exportPDF = trpc.invoiceExport.exportPDF.useQuery(
     { invoiceId: invoice.id || 0 },
     { enabled: !!invoice.id }
@@ -92,6 +95,49 @@ export function InvoiceEditor({
       }));
     }
   }, [generateNumber.data]);
+
+  // Auto-Befüllung der Services aus der Anfrage
+  useEffect(() => {
+    if (!servicesLoaded && requestQuery.data) {
+      const request = requestQuery.data.find((r) => r.id === requestId);
+      if (request && request.services) {
+        try {
+          const parsedServices = typeof request.services === "string"
+            ? JSON.parse(request.services)
+            : request.services;
+
+          const serviceMap: Record<string, string> = {
+            gebaeudereinigung: "Gebäudereinigung",
+            gartenpflege: "Gartenpflege",
+            gartenbau: "Gartenbau und Gartengestaltung",
+            rollrasen: "Rollrasen verlegen",
+            entruempelung: "Entrümpelung und Haushaltsauflösung",
+          };
+
+          const serviceLabels = parsedServices.map((service: string) =>
+            serviceMap[service] || service
+          );
+
+          setInvoice((prev) => ({
+            ...prev,
+            lineItems: serviceLabels.map((service: string) => ({
+              description: service,
+              quantity: 1,
+              unitPrice: 0,
+              total: 0,
+            })),
+          }));
+
+          setServicesLoaded(true);
+        } catch (e) {
+          // Services konnten nicht geparst werden
+          setServicesLoaded(true);
+        }
+      } else {
+        setServicesLoaded(true);
+      }
+    }
+  }, [requestQuery.data, requestId, servicesLoaded]);
 
   // Berechne Summen
   useEffect(() => {
@@ -114,7 +160,6 @@ export function InvoiceEditor({
       [field]: value,
     };
 
-    // Berechne Total wenn quantity oder unitPrice geändert
     if (field === "quantity" || field === "unitPrice") {
       newItems[index].total = newItems[index].quantity * newItems[index].unitPrice;
     }
@@ -360,76 +405,50 @@ export function InvoiceEditor({
         <div className="space-y-2 text-right">
           <div className="flex justify-between">
             <span>Zwischensumme:</span>
-            <span className="font-mono">{(invoice.subtotal / 100).toFixed(2)} €</span>
+            <span>€ {(invoice.subtotal / 100).toFixed(2)}</span>
           </div>
           <div className="flex justify-between">
             <span>MwSt. (19%):</span>
-            <span className="font-mono">{(invoice.tax / 100).toFixed(2)} €</span>
+            <span>€ {(invoice.tax / 100).toFixed(2)}</span>
           </div>
           <div className="flex justify-between text-lg font-bold border-t pt-2">
-            <span>Gesamt:</span>
-            <span className="font-mono">{(invoice.total / 100).toFixed(2)} €</span>
+            <span>Gesamtbetrag:</span>
+            <span>€ {(invoice.total / 100).toFixed(2)}</span>
           </div>
         </div>
       </Card>
 
-      {/* Zusätzliche Informationen */}
+      {/* Notizen */}
       <Card className="p-6">
-        <h3 className="font-semibold mb-4">Zusätzliche Informationen</h3>
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-1">
-              Zahlungsbedingungen
-            </label>
-            <Input
-              value={invoice.paymentTerms || ""}
-              onChange={(e) =>
-                setInvoice((prev) => ({
-                  ...prev,
-                  paymentTerms: e.target.value,
-                }))
-              }
-              placeholder="z.B. Zahlbar innerhalb von 14 Tagen"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">Notizen</label>
-            <Textarea
-              value={invoice.notes || ""}
-              onChange={(e) =>
-                setInvoice((prev) => ({
-                  ...prev,
-                  notes: e.target.value,
-                }))
-              }
-              placeholder="Zusätzliche Informationen oder Hinweise"
-              rows={4}
-            />
-          </div>
-        </div>
+        <h3 className="font-semibold mb-4">Notizen</h3>
+        <Textarea
+          value={invoice.notes || ""}
+          onChange={(e) =>
+            setInvoice((prev) => ({
+              ...prev,
+              notes: e.target.value,
+            }))
+          }
+          placeholder="Interne Notizen zur Rechnung..."
+          rows={4}
+        />
       </Card>
 
-      {/* Aktionen */}
-      <div className="flex gap-4">
-        <Button onClick={handleSave} size="lg" disabled={createInvoice.isPending}>
-          {createInvoice.isPending ? "Speichert..." : "Rechnung speichern"}
+      {/* Action Buttons */}
+      <div className="flex gap-2">
+        <Button onClick={handleSave} className="flex-1">
+          Speichern
         </Button>
-        <Button
-          onClick={handleExportPDF}
-          variant="outline"
-          size="lg"
-          disabled={!invoice.id || exportPDF.isPending}
-        >
-          {exportPDF.isPending ? "PDF wird erstellt..." : "Als PDF exportieren"}
-        </Button>
-        <Button
-          onClick={handleExportWord}
-          variant="outline"
-          size="lg"
-          disabled={!invoice.id || exportWord.isPending}
-        >
-          {exportWord.isPending ? "Word wird erstellt..." : "Als Word exportieren"}
-        </Button>
+        {invoice.id && (
+          <>
+            <Button onClick={handleExportPDF} variant="outline">
+              PDF herunterladen
+            </Button>
+            <Button onClick={handleExportWord} variant="outline">
+              Word herunterladen
+            </Button>
+          </>
+        )}
       </div>
     </div>
   );
