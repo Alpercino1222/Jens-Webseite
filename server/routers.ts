@@ -8,6 +8,7 @@ import { teamRouter } from "./teamRouter";
 import { passwordAuthRouter } from "./passwordAuthRouter";
 import { invoiceRouter } from "./invoiceRouter";
 import { invoiceExportRouter } from "./invoiceExportRouter";
+import { invoiceSendRouter } from "./invoiceSendRouter";
 
 export const appRouter = router({
   system: systemRouter,
@@ -27,6 +28,7 @@ export const appRouter = router({
   passwordAuth: passwordAuthRouter,
   invoice: invoiceRouter,
   invoiceExport: invoiceExportRouter,
+  invoiceSend: invoiceSendRouter,
 });
 
 export type AppRouter = typeof appRouter;

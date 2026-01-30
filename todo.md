@@ -240,3 +240,21 @@
 - [ ] E-Mail-Versand für Rechnungen
 - [ ] Vercel-Deployment vorbereiten
 - [x] Konfigurierbare Firmen-Einstellungen (invoiceConfig.ts für zukünftige Kunden)
+
+
+## E-Mail-Versand für Rechnungen
+- [ ] E-Mail-Template für Rechnungsversand erstellen
+- [ ] tRPC Procedure für E-Mail-Versand implementieren
+- [ ] Status-Update auf "Versendet" nach E-Mail-Versand
+- [ ] Fehlerbehandlung für E-Mail-Versand
+
+## Zahlungs-Tracking
+- [ ] Rechnungs-Status-Übergänge (Entwurf → Versendet → Bezahlt)
+- [ ] Status-Update-Buttons im Dashboard
+- [ ] Zahlungs-Erinnerungen nach 7 Tagen
+- [ ] Zahlungs-Bestätigungsemail
+
+## Vercel-Deployment
+- [ ] Vercel-Umgebungsvariablen dokumentieren
+- [ ] Deployment-Checklist erstellen
+- [ ] GitHub-Repository aktualisieren
