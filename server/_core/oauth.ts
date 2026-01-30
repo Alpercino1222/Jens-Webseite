@@ -28,7 +28,7 @@ export function registerOAuthRoutes(app: Express) {
         return;
       }
 
-      await db.upsertUser({
+      const userResult = await db.upsertUser({
         openId: userInfo.openId,
         name: userInfo.name || null,
         email: userInfo.email ?? null,
@@ -45,8 +45,7 @@ export function registerOAuthRoutes(app: Express) {
       res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: ONE_YEAR_MS });
 
       // Redirect to dashboard if user is admin, otherwise to home
-      const user = await db.getUserByOpenId(userInfo.openId);
-      const redirectUrl = user?.role === "admin" ? "/dashboard" : "/";
+      const redirectUrl = userResult?.role === "admin" ? "/dashboard" : "/";
       res.redirect(302, redirectUrl);
     } catch (error) {
       console.error("[OAuth] Callback failed", error);

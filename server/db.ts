@@ -18,7 +18,7 @@ export async function getDb() {
   return _db;
 }
 
-export async function upsertUser(user: InsertUser): Promise<void> {
+export async function upsertUser(user: InsertUser): Promise<{ role?: string | null }> {
   if (!user.openId) {
     throw new Error("User openId is required for upsert");
   }
@@ -26,7 +26,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
   const db = await getDb();
   if (!db) {
     console.warn("[Database] Cannot upsert user: database not available");
-    return;
+    return { role: undefined };
   }
 
   try {
@@ -55,9 +55,14 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     if (user.role !== undefined) {
       values.role = user.role;
       updateSet.role = user.role;
-    } else if (user.openId === ENV.ownerOpenId) {
-      values.role = 'admin';
-      updateSet.role = 'admin';
+    } else {
+      // Prüfe ob bereits Benutzer existieren
+      const existingUsers = await db.select().from(users).limit(1);
+      if (existingUsers.length === 0) {
+        // Erster Benutzer wird Admin
+        values.role = 'admin';
+        updateSet.role = 'admin';
+      }
     }
 
     if (!values.lastSignedIn) {
@@ -71,6 +76,9 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     await db.insert(users).values(values).onDuplicateKeyUpdate({
       set: updateSet,
     });
+
+    // Return the role that was set
+    return { role: values.role };
   } catch (error) {
     console.error("[Database] Failed to upsert user:", error);
     throw error;
