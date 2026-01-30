@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { trpc } from "@/lib/trpc";
 import { format } from "date-fns";
 import { de } from "date-fns/locale";
@@ -77,6 +78,7 @@ export function InvoiceEditor({
   });
 
   const [servicesLoaded, setServicesLoaded] = useState(false);
+  const [isKleinunternehmer, setIsKleinunternehmer] = useState(true); // Standard: Kleinunternehmer
 
   const generateNumber = trpc.invoice.generateNumber.useQuery();
   const createInvoice = trpc.invoice.create.useMutation();
@@ -136,12 +138,12 @@ export function InvoiceEditor({
     }
   }, [requestQuery.data, requestId, servicesLoaded]);
 
-  // Berechne Summen (Kleingewerbe - ohne MwSt)
+  // Berechne Summen (abhängig von Kleinunternehmer-Status)
   useEffect(() => {
     const subtotal = invoice.lineItems.reduce((sum, item) => sum + item.total, 0);
-    // Kleingewerbe: keine MwSt
-    const tax = 0;
-    const total = subtotal;
+    // Kleinunternehmer: keine MwSt, sonst 19%
+    const tax = isKleinunternehmer ? 0 : Math.round(subtotal * 0.19);
+    const total = subtotal + tax;
 
     setInvoice((prev) => ({
       ...prev,
@@ -149,7 +151,7 @@ export function InvoiceEditor({
       tax,
       total,
     }));
-  }, [invoice.lineItems]);
+  }, [invoice.lineItems, isKleinunternehmer]);
 
   const updateLineItem = (index: number, field: keyof LineItem, value: any) => {
     const newItems = [...invoice.lineItems];
@@ -380,16 +382,39 @@ export function InvoiceEditor({
         </Button>
       </Card>
 
-      {/* Summen (Kleingewerbe - ohne MwSt) */}
+      {/* Steuer-Option */}
       <Card className="p-6">
-        <div className="space-y-2 text-right">
-          <div className="flex justify-between text-lg font-bold border-t pt-2">
-            <span>Gesamtbetrag:</span>
+        <div className="flex items-center space-x-3 mb-4">
+          <Checkbox
+            id="kleinunternehmer"
+            checked={isKleinunternehmer}
+            onCheckedChange={(checked) => setIsKleinunternehmer(checked === true)}
+          />
+          <label htmlFor="kleinunternehmer" className="text-sm font-medium cursor-pointer">
+            Kleinunternehmer (§ 19 UStG) - Keine Umsatzsteuer
+          </label>
+        </div>
+        
+        <div className="space-y-2 text-right border-t pt-4">
+          <div className="flex justify-between">
+            <span>Zwischensumme:</span>
             <span>€ {(invoice.subtotal / 100).toFixed(2)}</span>
           </div>
-          <p className="text-sm text-gray-500 italic mt-2">
-            Gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung).
-          </p>
+          {!isKleinunternehmer && (
+            <div className="flex justify-between">
+              <span>MwSt. (19%):</span>
+              <span>€ {(invoice.tax / 100).toFixed(2)}</span>
+            </div>
+          )}
+          <div className="flex justify-between text-lg font-bold border-t pt-2">
+            <span>Gesamtbetrag:</span>
+            <span>€ {(invoice.total / 100).toFixed(2)}</span>
+          </div>
+          {isKleinunternehmer && (
+            <p className="text-sm text-gray-500 italic mt-2">
+              Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.
+            </p>
+          )}
         </div>
       </Card>
 

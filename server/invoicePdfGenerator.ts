@@ -145,20 +145,38 @@ export async function generateInvoicePDF(invoiceId: number): Promise<Buffer> {
       doc.moveTo(40, currentY).lineTo(560, currentY).stroke();
       currentY += 10;
 
-      // ===== SUMMEN BEREICH (Kleingewerbe - ohne MwSt) =====
-      currentY += 10;
+      // ===== SUMMEN BEREICH =====
+      // Prüfe ob Kleinunternehmer (tax = 0) oder normales Gewerbe (tax > 0)
+      const isKleinunternehmer = invoice.tax === 0;
       
-      // Gesamtbetrag mit Hintergrund (ohne MwSt für Kleingewerbe)
+      doc.fontSize(9).font("Helvetica");
+      
+      // Zwischensumme
+      doc.text("Zwischensumme:", col1 + 5, currentY);
+      doc.text(`€ ${(invoice.subtotal / 100).toFixed(2)}`, col4, currentY);
+      currentY += 15;
+      
+      if (!isKleinunternehmer) {
+        // MwSt nur bei normalem Gewerbe
+        doc.text("MwSt. (19%):", col1 + 5, currentY);
+        doc.text(`€ ${(invoice.tax / 100).toFixed(2)}`, col4, currentY);
+        currentY += 15;
+      }
+      
+      // Gesamtbetrag mit Hintergrund
       doc.rect(40, currentY - 5, 520, 25).fill("#e8f5e9");
       doc.fontSize(11).font("Helvetica-Bold").fillColor("#000000");
       doc.text("GESAMTBETRAG:", col1 + 5, currentY);
-      // Bei Kleingewerbe ist subtotal = total (keine Steuer)
-      doc.text(`€ ${(invoice.subtotal / 100).toFixed(2)}`, col4, currentY);
+      doc.text(`€ ${(invoice.total / 100).toFixed(2)}`, col4, currentY);
       
-      // Kleingewerbe-Hinweis nach §19 UStG
       currentY += 30;
-      doc.fontSize(8).font("Helvetica-Oblique").fillColor("#666666");
-      doc.text("Gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung).", col1 + 5, currentY);
+      
+      // Kleinunternehmer-Hinweis nur wenn keine MwSt
+      if (isKleinunternehmer) {
+        doc.fontSize(8).font("Helvetica-Oblique").fillColor("#666666");
+        doc.text("Gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung).", col1 + 5, currentY);
+        currentY += 10;
+      }
 
       // ===== ZAHLUNGSBEDINGUNGEN & BANKDATEN =====
       currentY += 40;
