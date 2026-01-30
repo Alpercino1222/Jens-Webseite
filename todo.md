@@ -197,3 +197,8 @@
 - [x] Register-Seite im Frontend erstellen (/register)
 - [x] Session-Management mit JWT
 - [x] ADMIN_EMAIL Umgebungsvariable für Admin-Identifikation
+
+## GitHub Export
+- [ ] Projekt zu GitHub exportieren
+- [ ] Repository-Name festlegen
+- [ ] Mit Vercel verbinden
