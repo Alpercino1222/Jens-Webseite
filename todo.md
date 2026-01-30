@@ -280,3 +280,5 @@
 
 ## Bugs
 - [x] PDF-Generierung fehlgeschlagen - Behoben mit direktem Fetch statt Query
+
+- [ ] PDF-Download funktioniert IMMER NOCH NICHT - KRITISCH - muss gründlich getestet werden
