@@ -10,7 +10,7 @@ export function BeforeAfter() {
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             Überzeugen Sie sich selbst von der Qualität unserer Arbeit. 
-            Hier sehen Sie ein Beispiel unserer Gartengestaltung.
+            Hier sehen Sie ein Beispiel unserer Gartenpflege.
           </p>
         </div>
 
@@ -21,14 +21,14 @@ export function BeforeAfter() {
                 Vorher
               </div>
               <img
-                src="/vorher.jpg"
+                src="/vorher-new.jpg"
                 alt="Garten vorher - verwildert"
                 className="w-full aspect-[4/3] object-cover"
               />
             </div>
             <CardContent className="p-4">
               <p className="text-sm text-muted-foreground">
-                Verwilderter Garten mit überwucherter Vegetation
+                Verwilderte Grünflächen, ungleichmäßiger Bewuchs und fehlende Struktur prägten das Erscheinungsbild des Gartens.
               </p>
             </CardContent>
           </Card>
@@ -39,14 +39,14 @@ export function BeforeAfter() {
                 Nachher
               </div>
               <img
-                src="/nachher.jpg"
+                src="/nachher-new.jpg"
                 alt="Garten nachher - gepflegt"
                 className="w-full aspect-[4/3] object-cover"
               />
             </div>
             <CardContent className="p-4">
               <p className="text-sm text-muted-foreground">
-                Professionell gepflegter und aufgeräumter Garten
+                Durch fachgerechte Gartenpflege präsentiert sich die Fläche nun gepflegt, strukturiert und optisch aufgewertet – sauber geschnitten, harmonisch und einladend.
               </p>
             </CardContent>
           </Card>

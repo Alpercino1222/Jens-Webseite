@@ -18,7 +18,7 @@ const testimonials: Testimonial[] = [
   },
   {
     name: "Hausverwaltung Schmidt",
-    location: "Bad Soden",
+    location: "Sulzbach-Saar",
     service: "Gebäudereinigung",
     text: "Professionelle Treppenhausreinigung für unsere Mehrfamilienhäuser. Die Mieter sind sehr zufrieden und der Service ist immer flexibel.",
     rating: 5,

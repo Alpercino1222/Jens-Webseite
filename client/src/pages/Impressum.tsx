@@ -39,7 +39,7 @@ export default function Impressum() {
             <CardContent className="space-y-4">
               <div>
                 <p className="font-semibold text-lg">J.Company Garten und Gebäudeservice</p>
-                <p className="text-muted-foreground">Jens Jezusek</p>
+                <p className="text-muted-foreground">Herr Jezusek</p>
                 <p className="text-muted-foreground">Kleingewerbe</p>
               </div>
 

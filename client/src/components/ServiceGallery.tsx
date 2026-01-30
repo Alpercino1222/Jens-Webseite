@@ -9,7 +9,7 @@ const services = [
   {
     title: 'Gartenpflege',
     description: 'Wir bieten fachgerechte Gartenpflege und professionelle Gartenbauarbeiten. Von der regelmäßigen Pflege bis zur Neugestaltung sorgen wir für gepflegte, ansprechende Grünflächen.',
-    image: '/gartenpflege.png',
+    image: '/gartenpflege-new.png',
   },
   {
     title: 'Rollrasen verlegen',

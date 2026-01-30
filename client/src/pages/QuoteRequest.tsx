@@ -437,7 +437,7 @@ export default function QuoteRequest() {
             <div>
               <h3 className="font-semibold text-foreground mb-3">Kontakt</h3>
               <div className="space-y-2 text-sm text-muted-foreground">
-                <p><strong>Jens Jezusek</strong></p>
+                <p><strong>Herr Jezusek</strong></p>
                 <p>Hochstraße 37</p>
                 <p>66280 Sulzbach/Saar</p>
                 <p className="mt-3">
