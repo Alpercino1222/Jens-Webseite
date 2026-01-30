@@ -80,10 +80,7 @@ export function InvoiceEditor({
   const generateNumber = trpc.invoice.generateNumber.useQuery();
   const createInvoice = trpc.invoice.create.useMutation();
   const requestQuery = trpc.dashboard.getRequests.useQuery();
-  const exportPDFQuery = trpc.invoiceExport.exportPDF.useQuery(
-    { invoiceId: invoice.id || 0 },
-    { enabled: false }
-  );
+  const exportPDFMutation = trpc.invoiceExport.exportPDF.useMutation();
   const exportWord = trpc.invoiceExport.exportWord.useMutation();
 
   // Generiere Rechnungsnummer beim Laden
@@ -222,21 +219,21 @@ export function InvoiceEditor({
         return;
       }
 
-      const result = await exportPDFQuery.refetch();
-      if (!result.data) return;
+      const result = await exportPDFMutation.mutateAsync({ invoiceId: invoice.id });
+      if (!result) return;
 
       // Konvertiere Base64 zu Blob
-      const binaryString = atob(result.data.data);
+      const binaryString = atob(result.data);
       const bytes = new Uint8Array(binaryString.length);
       for (let i = 0; i < binaryString.length; i++) {
         bytes[i] = binaryString.charCodeAt(i);
       }
-      const blob = new Blob([bytes], { type: result.data.mimeType });
+      const blob = new Blob([bytes], { type: result.mimeType });
       const url = URL.createObjectURL(blob);
 
       const link = document.createElement("a");
       link.href = url;
-      link.download = result.data.filename;
+      link.download = result.filename;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -474,9 +471,9 @@ export function InvoiceEditor({
             <Button 
               onClick={handleExportPDF} 
               variant="outline"
-              disabled={exportPDFQuery.isLoading}
+              disabled={exportPDFMutation.isPending}
             >
-              {exportPDFQuery.isLoading ? "Wird generiert..." : "PDF herunterladen"}
+              {exportPDFMutation.isPending ? "Wird generiert..." : "PDF herunterladen"}
             </Button>
             <Button 
               onClick={handleExportWord} 

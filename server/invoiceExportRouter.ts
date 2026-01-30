@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getDb } from "./db";
 import { invoices } from "../drizzle/schema";
 import { eq } from "drizzle-orm";
-import { generateInvoicePDFModern, generateInvoiceWordHTML } from "./invoiceExportModern";
+import { generateInvoiceHTML } from "./invoiceExportSimple";
 
 export const invoiceExportRouter = router({
   /**
@@ -11,7 +11,7 @@ export const invoiceExportRouter = router({
    */
   exportPDF: protectedProcedure
     .input(z.object({ invoiceId: z.number() }))
-    .query(async ({ input }) => {
+    .mutation(async ({ input }) => {
       try {
         const db = await getDb();
         if (!db) throw new Error("Datenbankverbindung fehlgeschlagen");
@@ -28,7 +28,8 @@ export const invoiceExportRouter = router({
         const inv = invoiceList[0];
         const lineItems = JSON.parse(inv.lineItems);
 
-        const pdfBuffer = await generateInvoicePDFModern({
+        // Generiere HTML
+        const html = generateInvoiceHTML({
           invoiceNumber: inv.invoiceNumber,
           invoiceDate: new Date(inv.invoiceDate),
           dueDate: new Date(inv.dueDate),
@@ -46,10 +47,14 @@ export const invoiceExportRouter = router({
           status: inv.status as "draft" | "sent" | "paid" | "cancelled",
         });
 
+        // Konvertiere HTML zu Base64 (wird im Browser zu PDF)
+        const base64Html = Buffer.from(html, "utf-8").toString("base64");
+
         return {
-          data: pdfBuffer.toString("base64"),
+          data: base64Html,
           filename: `Rechnung_${inv.invoiceNumber}.pdf`,
-          mimeType: "application/pdf",
+          mimeType: "text/html",
+          isHtml: true,
         };
       } catch (error) {
         console.error("PDF Export Fehler:", error);
@@ -79,7 +84,7 @@ export const invoiceExportRouter = router({
         const inv = invoiceList[0];
         const lineItems = JSON.parse(inv.lineItems);
 
-        const html = generateInvoiceWordHTML({
+        const html = generateInvoiceHTML({
           invoiceNumber: inv.invoiceNumber,
           invoiceDate: new Date(inv.invoiceDate),
           dueDate: new Date(inv.dueDate),
