@@ -56,10 +56,10 @@ export async function upsertUser(user: InsertUser): Promise<{ role?: string | nu
       values.role = user.role;
       updateSet.role = user.role;
     } else {
-      // Prüfe ob bereits Benutzer existieren
-      const existingUsers = await db.select().from(users).limit(1);
-      if (existingUsers.length === 0) {
-        // Erster Benutzer wird Admin
+      // Prüfe ob bereits Admin-Benutzer existieren
+      const existingAdmins = await db.select().from(users).where(eq(users.role, 'admin')).limit(1);
+      if (existingAdmins.length === 0) {
+        // Kein Admin vorhanden -> dieser Benutzer wird Admin
         values.role = 'admin';
         updateSet.role = 'admin';
       }
