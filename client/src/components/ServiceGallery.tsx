@@ -2,24 +2,24 @@ import { Card, CardContent } from '@/components/ui/card';
 
 const services = [
   {
-    title: 'Glasreinigung',
-    description: 'Professionelle Fenster- und Glasreinigung für Privat und Gewerbe',
-    image: '/glasreinigung.png',
+    title: 'Gebäudereinigung',
+    description: 'Wir bieten professionelle Gebäudereinigung für Innen- und Außenbereiche von Büros, Treppenhäusern und Gewerbeobjekten. Unterhalts-, Glas- und Grundreinigungen – zuverlässig und flexibel.',
+    image: '/service-cleaning.jpg',
   },
   {
     title: 'Gartenpflege',
-    description: 'Heckenschnitt, Rasenpflege und regelmäßige Gartenbetreuung',
-    image: '/gartenpflege.png',
+    description: 'Wir bieten fachgerechte Gartenpflege und professionelle Gartenbauarbeiten. Von der regelmäßigen Pflege bis zur Neugestaltung sorgen wir für gepflegte, ansprechende Grünflächen.',
+    image: '/service-garden.jpg',
   },
   {
-    title: 'Hochdruckreinigung',
-    description: 'Terrassen, Einfahrten und Fassaden wie neu',
-    image: '/hochdruckreinigung.png',
+    title: 'Rollrasen verlegen',
+    description: 'Wir bieten die fachgerechte Rollrasenverlegung für private und gewerbliche Außenanlagen. Von der optimalen Bodenvorbereitung bis zur präzisen Verlegung sorgen wir für eine sofort belastbare Rasenfläche.',
+    image: '/service-rollrasen.jpg',
   },
   {
     title: 'Entrümpelung',
-    description: 'Haushaltsauflösungen und Entrümpelungen aller Art',
-    image: '/entruempelung.png',
+    description: 'Wir bieten zuverlässige Entrümpelungen von Wohnungen, Häusern, Kellern und Gewerbeobjekten. Schnell, diskret und fachgerecht sorgen wir für Ordnung und eine besenreine Übergabe.',
+    image: '/service-cleaning.jpg',
   },
 ];
 
@@ -32,8 +32,7 @@ export function ServiceGallery() {
             Unsere Leistungen im Überblick
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Von der Gebäudereinigung bis zur Gartenpflege – wir sind Ihr zuverlässiger Partner 
-            für alle Dienstleistungen rund um Haus und Garten.
+            Von der Gebäudereinigung bis zur Gartenpflege – wir sind Ihr zuverlässiger Partner für alle Dienstleistungen rund um Haus und Garten.
           </p>
         </div>
 
