@@ -5,21 +5,25 @@ const services = [
     title: 'Gebäudereinigung',
     description: 'Wir bieten professionelle Gebäudereinigung für Innen- und Außenbereiche von Büros, Treppenhäusern und Gewerbeobjekten. Unterhalts-, Glas- und Grundreinigungen – zuverlässig und flexibel.',
     image: '/service-cleaning.jpg',
+    imagePosition: 'object-top',
   },
   {
     title: 'Gartenpflege',
     description: 'Wir bieten fachgerechte Gartenpflege und professionelle Gartenbauarbeiten. Von der regelmäßigen Pflege bis zur Neugestaltung sorgen wir für gepflegte, ansprechende Grünflächen.',
     image: '/gartenpflege-new.png',
+    imagePosition: 'object-center',
   },
   {
     title: 'Rollrasen verlegen',
     description: 'Wir bieten die fachgerechte Rollrasenverlegung für private und gewerbliche Außenanlagen. Von der optimalen Bodenvorbereitung bis zur präzisen Verlegung sorgen wir für eine sofort belastbare Rasenfläche.',
     image: '/service-rollrasen.jpg',
+    imagePosition: 'object-top',
   },
   {
     title: 'Entrümpelung',
     description: 'Wir bieten zuverlässige Entrümpelungen von Wohnungen, Häusern, Kellern und Gewerbeobjekten. Schnell, diskret und fachgerecht sorgen wir für Ordnung und eine besenreine Übergabe.',
     image: '/entruempelung.png',
+    imagePosition: 'object-center',
   },
 ];
 
@@ -43,7 +47,7 @@ export function ServiceGallery() {
                 <img
                   src={service.image}
                   alt={service.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${service.imagePosition}`}
                 />
               </div>
               <CardContent className="p-4">

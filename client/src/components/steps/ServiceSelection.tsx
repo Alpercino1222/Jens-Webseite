@@ -10,12 +10,46 @@ interface ServiceSelectionProps {
   onServiceChange: (services: ServiceType[]) => void;
 }
 
-const SERVICE_ICONS: Record<ServiceType, React.ReactNode> = {
-  gebaeudereinigung: <Building2 className="w-8 h-8" />,
-  gartenpflege: <TreeDeciduous className="w-8 h-8" />,
-  gartenbau: <Shovel className="w-8 h-8" />,
-  rollrasen: <Leaf className="w-8 h-8" />,
-  entruempelung: <Trash2 className="w-8 h-8" />,
+// Farb-Kategorien: Grün für Garten, Blau für Gebäude
+const SERVICE_COLORS: Record<ServiceType, { bg: string; bgSelected: string; border: string; icon: string }> = {
+  gebaeudereinigung: {
+    bg: 'bg-blue-50',
+    bgSelected: 'bg-blue-100 ring-2 ring-blue-500',
+    border: 'border-blue-200',
+    icon: 'text-blue-600',
+  },
+  gartenpflege: {
+    bg: 'bg-green-50',
+    bgSelected: 'bg-green-100 ring-2 ring-green-500',
+    border: 'border-green-200',
+    icon: 'text-green-600',
+  },
+  gartenbau: {
+    bg: 'bg-green-50',
+    bgSelected: 'bg-green-100 ring-2 ring-green-500',
+    border: 'border-green-200',
+    icon: 'text-green-600',
+  },
+  rollrasen: {
+    bg: 'bg-green-50',
+    bgSelected: 'bg-green-100 ring-2 ring-green-500',
+    border: 'border-green-200',
+    icon: 'text-green-600',
+  },
+  entruempelung: {
+    bg: 'bg-blue-50',
+    bgSelected: 'bg-blue-100 ring-2 ring-blue-500',
+    border: 'border-blue-200',
+    icon: 'text-blue-600',
+  },
+};
+
+const SERVICE_ICONS: Record<ServiceType, (className: string) => React.ReactNode> = {
+  gebaeudereinigung: (className) => <Building2 className={className} />,
+  gartenpflege: (className) => <TreeDeciduous className={className} />,
+  gartenbau: (className) => <Shovel className={className} />,
+  rollrasen: (className) => <Leaf className={className} />,
+  entruempelung: (className) => <Trash2 className={className} />,
 };
 
 const SERVICE_DESCRIPTIONS: Record<ServiceType, string> = {
@@ -57,12 +91,14 @@ export function ServiceSelection({ selectedServices, onServiceChange }: ServiceS
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {services.map((service) => {
           const isSelected = selectedServices.includes(service);
+          const colors = SERVICE_COLORS[service];
           return (
             <Card
               key={service}
               className={cn(
-                'cursor-pointer transition-all duration-200 hover:shadow-md',
-                isSelected && 'ring-2 ring-primary bg-accent/50'
+                'cursor-pointer transition-all duration-200 hover:shadow-md border',
+                colors.border,
+                isSelected ? colors.bgSelected : colors.bg
               )}
               onClick={() => handleServiceToggle(service)}
             >
@@ -76,18 +112,17 @@ export function ServiceSelection({ selectedServices, onServiceChange }: ServiceS
                   />
                   <div className="flex-1">
                     <div className={cn(
-                      'mb-3 p-3 rounded-lg inline-block',
-                      isSelected ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+                      'mb-3 p-3 rounded-lg inline-block bg-white/70'
                     )}>
-                      {SERVICE_ICONS[service]}
+                      {SERVICE_ICONS[service](cn('w-8 h-8', colors.icon))}
                     </div>
                     <Label
                       htmlFor={service}
-                      className="text-lg font-medium cursor-pointer block mb-1"
+                      className="text-lg font-medium cursor-pointer block mb-1 text-gray-900"
                     >
                       {SERVICE_LABELS[service]}
                     </Label>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-gray-600">
                       {SERVICE_DESCRIPTIONS[service]}
                     </p>
                   </div>
