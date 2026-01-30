@@ -2,6 +2,12 @@ import PDFDocument from "pdfkit";
 import { getDb } from "./db";
 import { eq } from "drizzle-orm";
 import { invoices, requests } from "../drizzle/schema";
+import * as fs from "fs";
+import * as path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 interface LineItem {
   description: string;
@@ -42,33 +48,37 @@ export async function generateInvoicePDF(invoiceId: number): Promise<Buffer> {
   doc.on("data", (chunk: any) => chunks.push(chunk));
 
   // ===== HEADER BEREICH =====
-  // Firmenname und Info (links)
-  doc.fontSize(20).font("Helvetica-Bold").text("J.Company", 40, 40);
-  doc.fontSize(9).font("Helvetica").text("Garten und Gebäudeservice", 40, 65);
-  doc.fontSize(8).text("Sulzbach und Umgebung", 40, 75);
-  doc.fontSize(8).text("Tel: +49 15510 734263", 40, 85);
+  // Logo einfügen (oben links)
+  const logoPath = path.join(__dirname, "assets", "logo.jpeg");
+  if (fs.existsSync(logoPath)) {
+    try {
+      doc.image(logoPath, 40, 30, { width: 100, height: 100 });
+    } catch (e) {
+      console.warn("Could not load logo:", e);
+    }
+  }
 
   // Rechnungstitel und Nummer (rechts)
-  doc.fontSize(16).font("Helvetica-Bold").text("RECHNUNG", 400, 40);
+  doc.fontSize(16).font("Helvetica-Bold").text("RECHNUNG", 350, 40);
   doc.fontSize(9).font("Helvetica");
-  doc.text(`Rechnungsnummer: ${invoice.invoiceNumber}`, 400, 65);
-  doc.text(`Rechnungsdatum: ${new Date(invoice.invoiceDate).toLocaleDateString("de-DE")}`, 400, 75);
-  doc.text(`Fälligkeitsdatum: ${new Date(invoice.dueDate).toLocaleDateString("de-DE")}`, 400, 85);
+  doc.text(`Rechnungsnummer: ${invoice.invoiceNumber}`, 350, 65);
+  doc.text(`Rechnungsdatum: ${new Date(invoice.invoiceDate).toLocaleDateString("de-DE")}`, 350, 75);
+  doc.text(`Fälligkeitsdatum: ${new Date(invoice.dueDate).toLocaleDateString("de-DE")}`, 350, 85);
 
   // ===== KUNDENDATEN BEREICH =====
-  doc.fontSize(10).font("Helvetica-Bold").text("Rechnungsempfänger:", 40, 110);
+  doc.fontSize(10).font("Helvetica-Bold").text("Rechnungsempfänger:", 40, 150);
   doc.fontSize(9).font("Helvetica");
-  doc.text(invoice.customerName, 40, 128);
+  doc.text(invoice.customerName, 40, 168);
   if (invoice.customerPhone) {
-    doc.text(`Tel: ${invoice.customerPhone}`, 40, 140);
+    doc.text(`Tel: ${invoice.customerPhone}`, 40, 180);
   }
-  doc.text(`${invoice.customerPostalCode} ${invoice.customerCity}`, 40, 152);
+  doc.text(`${invoice.customerPostalCode} ${invoice.customerCity}`, 40, 192);
   if (invoice.customerEmail) {
-    doc.text(invoice.customerEmail, 40, 164);
+    doc.text(invoice.customerEmail, 40, 204);
   }
 
   // ===== TABELLE MIT POSITIONEN =====
-  const tableTop = 190;
+  const tableTop = 240;
   const col1 = 40;      // Beschreibung
   const col2 = 350;     // Menge
   const col3 = 420;     // Preis
@@ -99,10 +109,6 @@ export async function generateInvoicePDF(invoiceId: number): Promise<Buffer> {
       subtotal += total;
 
       // Text mit Umbruch für lange Beschreibungen
-      const descLines = doc.widthOfString(description) > 280 
-        ? description.match(/.{1,40}/g) || [] 
-        : [description];
-      
       doc.text(description, col1 + 5, currentY, { width: 280, height: 30 });
       doc.text(quantity.toString(), col2 + 5, currentY);
       doc.text(`€ ${(unitPrice / 100).toFixed(2)}`, col3 + 5, currentY);
@@ -134,11 +140,41 @@ export async function generateInvoicePDF(invoiceId: number): Promise<Buffer> {
   doc.text("GESAMTBETRAG:", col3 + 5, currentY);
   doc.text(`€ ${(invoice.total / 100).toFixed(2)}`, col4 + 5, currentY);
 
+  // ===== ZAHLUNGSBEDINGUNGEN & BANKDATEN =====
+  currentY += 50;
+  doc.fontSize(9).font("Helvetica-Bold").fillColor("#000000");
+  doc.text("Zahlungsbedingungen:", 40, currentY);
+  
+  currentY += 15;
+  doc.fontSize(8).font("Helvetica");
+  doc.text("Zahlbar innerhalb von 14 Tagen ab Rechnungsdatum netto.", 40, currentY);
+  
+  currentY += 15;
+  doc.fontSize(9).font("Helvetica-Bold");
+  doc.text("Bankverbindung:", 40, currentY);
+  
+  currentY += 12;
+  doc.fontSize(8).font("Helvetica");
+  doc.text("Kontoinhaber: Jens Jezusek", 40, currentY);
+  currentY += 10;
+  doc.text("IBAN: DE89 5001 0517 0000 0000 00", 40, currentY);
+  currentY += 10;
+  doc.text("BIC: SOLADEST", 40, currentY);
+  currentY += 10;
+  doc.text("Bank: Sparkasse Offenbach", 40, currentY);
+
   // ===== FOOTER =====
-  doc.fontSize(8).font("Helvetica").text(
+  doc.fontSize(7).font("Helvetica").fillColor("#666666");
+  doc.text(
+    "J.Company | Garten- und Gebäudeservice | Tel: +49 15510 734263 | E-Mail: kontakt@j-company.de",
+    40,
+    760,
+    { align: "center" }
+  );
+  doc.text(
     "Vielen Dank für Ihr Vertrauen!",
     40,
-    750,
+    770,
     { align: "center" }
   );
 

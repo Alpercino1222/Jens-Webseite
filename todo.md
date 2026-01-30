@@ -282,3 +282,9 @@
 - [x] PDF-Generierung fehlgeschlagen - Behoben mit direktem Fetch statt Query
 
 - [ ] PDF-Download funktioniert IMMER NOCH NICHT - KRITISCH - muss gründlich getestet werden
+
+
+## PDF Improvements - Phase 2
+- [x] Firmenlogo in PDF-Rechnung einfügen (oben links)
+- [x] Bankdaten und Zahlungsbedingungen im Footer hinzufügen
+- [x] Email-Versand Button für PDF-Rechnung implementieren

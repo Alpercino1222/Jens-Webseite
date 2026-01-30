@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { trpc } from "@/lib/trpc";
 import { format } from "date-fns";
 import { de } from "date-fns/locale";
-import { Plus, Search, Download } from "lucide-react";
+import { Plus, Search, Download, Mail } from "lucide-react";
 import { InvoiceEditor } from "@/components/InvoiceEditor";
 import { toast } from "sonner";
 
@@ -17,6 +17,7 @@ export function InvoicesPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [showInvoiceEditor, setShowInvoiceEditor] = useState(false);
   const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<number | null>(null);
+  const [sendingInvoiceId, setSendingInvoiceId] = useState<number | null>(null);
 
   // Hole alle Anfragen
   const requestsQuery = trpc.dashboard.getRequests.useQuery();
@@ -55,6 +56,36 @@ export function InvoicesPage() {
       cancelled: "Storniert",
     };
     return labels[status] || status;
+  };
+
+  const handleSendEmail = async (invoiceId: number) => {
+    try {
+      setSendingInvoiceId(invoiceId);
+      
+      const response = await fetch("/api/invoice/send-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ invoiceId }),
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error("API Error:", errorData);
+        toast.error("E-Mail konnte nicht versendet werden");
+        return;
+      }
+
+      const data = await response.json();
+      toast.success(`Rechnung an ${data.email} versendet`);
+      
+      // Aktualisiere die Rechnungsliste
+      invoicesQuery.refetch();
+    } catch (error) {
+      console.error("Fehler beim E-Mail-Versand:", error);
+      toast.error("Fehler beim Versand");
+    } finally {
+      setSendingInvoiceId(null);
+    }
   };
 
   const handleDownloadPDF = async (invoiceId: number, openInBrowser: boolean = false) => {
@@ -168,7 +199,7 @@ export function InvoicesPage() {
                         </Badge>
                       </div>
                     </div>
-                    <div className="flex gap-2 mt-4">
+                    <div className="flex gap-2 mt-4 flex-wrap">
                       <Button
                         variant="outline"
                         size="sm"
@@ -188,11 +219,22 @@ export function InvoicesPage() {
                       >
                         {downloadingInvoiceId === invoice.id ? "Wird geladen..." : "Im Browser öffnen"}
                       </Button>
+                      <Button
+                        variant="default"
+                        size="sm"
+                        onClick={() => handleSendEmail(invoice.id)}
+                        disabled={sendingInvoiceId === invoice.id}
+                        className="gap-2 bg-green-600 hover:bg-green-700"
+                      >
+                        <Mail className="w-4 h-4" />
+                        {sendingInvoiceId === invoice.id ? "Wird versendet..." : "Per E-Mail senden"}
+                      </Button>
                     </div>
                   </div>
                 ))}
               </div>
-            )}
+            )
+            }
           </Card>
         </div>
       </div>

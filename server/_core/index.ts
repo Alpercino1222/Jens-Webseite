@@ -9,6 +9,7 @@ import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import { handleFollowUpCron } from "../followUpCron";
 import invoicePdfRouter from "../invoicePdfEndpoint";
+import invoiceEmailRouter from "../invoiceEmailEndpoint";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -40,6 +41,9 @@ async function startServer() {
   
   // PDF Export Endpoint
   app.use(invoicePdfRouter);
+  
+  // Email Versand Endpoint
+  app.use(invoiceEmailRouter);
   
   // Cron endpoint for follow-up processing
   app.post("/api/cron/follow-up", async (req, res) => {
