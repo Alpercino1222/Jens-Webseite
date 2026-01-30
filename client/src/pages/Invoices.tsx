@@ -10,6 +10,7 @@ import { format } from "date-fns";
 import { de } from "date-fns/locale";
 import { Plus, Search, Download } from "lucide-react";
 import { InvoiceEditor } from "@/components/InvoiceEditor";
+import { toast } from "sonner";
 
 export function InvoicesPage() {
   const [selectedRequestId, setSelectedRequestId] = useState<number | null>(null);
@@ -26,6 +27,12 @@ export function InvoicesPage() {
     { enabled: !!selectedRequestId }
   );
   const invoices = invoicesQuery.data || [];
+
+  // Export Hooks
+  const exportPDF = trpc.invoiceExport.exportPDF.useQuery(
+    { invoiceId: 0 },
+    { enabled: false }
+  );
 
   // Filtere Anfragen nach Suchbegriff
   const filteredRequests = requests.filter((req) =>
@@ -53,6 +60,38 @@ export function InvoicesPage() {
       cancelled: "Storniert",
     };
     return labels[status] || status;
+  };
+
+  const handleDownloadPDF = async (invoiceId: number) => {
+    try {
+      const result = await exportPDF.refetch();
+      if (!result.data) {
+        toast.error("PDF konnte nicht generiert werden");
+        return;
+      }
+
+      // Konvertiere Base64 zu Blob
+      const binaryString = atob(result.data.data);
+      const bytes = new Uint8Array(binaryString.length);
+      for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      const blob = new Blob([bytes], { type: result.data.mimeType });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = result.data.filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      
+      toast.success("PDF heruntergeladen");
+    } catch (error) {
+      console.error("Fehler beim PDF-Download:", error);
+      toast.error("Fehler beim Download");
+    }
   };
 
   return (
@@ -138,9 +177,9 @@ export function InvoicesPage() {
                         key={invoice.id}
                         className="border rounded-lg p-4 hover:bg-gray-50 transition"
                       >
-                        <div className="flex justify-between items-start">
-                          <div className="flex-1">
-                            <p className="font-mono font-semibold">
+                        <div className="flex justify-between items-start gap-2">
+                          <div className="flex-1 min-w-0">
+                            <p className="font-mono font-semibold break-all">
                               {invoice.invoiceNumber}
                             </p>
                             <p className="text-sm text-gray-600">
@@ -153,7 +192,7 @@ export function InvoicesPage() {
                             </p>
                           </div>
 
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 flex-shrink-0">
                             <Badge className={getStatusColor(invoice.status)}>
                               {getStatusLabel(invoice.status)}
                             </Badge>
@@ -161,6 +200,8 @@ export function InvoicesPage() {
                               size="sm"
                               variant="outline"
                               className="gap-1"
+                              onClick={() => handleDownloadPDF(invoice.id)}
+                              disabled={exportPDF.isLoading}
                             >
                               <Download className="w-4 h-4" />
                               PDF
