@@ -80,8 +80,7 @@ export function InvoiceEditor({
   const generateNumber = trpc.invoice.generateNumber.useQuery();
   const createInvoice = trpc.invoice.create.useMutation();
   const requestQuery = trpc.dashboard.getRequests.useQuery();
-  const exportPDFMutation = trpc.invoiceExport.exportPDF.useMutation();
-  const exportWord = trpc.invoiceExport.exportWord.useMutation();
+
 
   // Generiere Rechnungsnummer beim Laden
   useEffect(() => {
@@ -212,68 +211,7 @@ export function InvoiceEditor({
     }
   };
 
-  const handleExportPDF = async () => {
-    try {
-      if (!invoice.id) {
-        console.error("Rechnung muss zuerst gespeichert werden");
-        return;
-      }
 
-      const result = await exportPDFMutation.mutateAsync({ invoiceId: invoice.id });
-      if (!result) return;
-
-      // Konvertiere Base64 zu Blob
-      const binaryString = atob(result.data);
-      const bytes = new Uint8Array(binaryString.length);
-      for (let i = 0; i < binaryString.length; i++) {
-        bytes[i] = binaryString.charCodeAt(i);
-      }
-      const blob = new Blob([bytes], { type: result.mimeType });
-      const url = URL.createObjectURL(blob);
-
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = result.filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error("Fehler beim PDF-Export:", error);
-    }
-  };
-
-  const handleExportWord = async () => {
-    try {
-      if (!invoice.id) {
-        console.error("Rechnung muss zuerst gespeichert werden");
-        return;
-      }
-
-      const result = await exportWord.mutateAsync({
-        invoiceId: invoice.id,
-      });
-
-      // Konvertiere Base64 zu Blob
-      const binaryString = atob(result.data);
-      const bytes = new Uint8Array(binaryString.length);
-      for (let i = 0; i < binaryString.length; i++) {
-        bytes[i] = binaryString.charCodeAt(i);
-      }
-      const blob = new Blob([bytes], { type: result.mimeType });
-      const url = URL.createObjectURL(blob);
-
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = result.filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error("Fehler beim Word-Export:", error);
-    }
-  };
 
   return (
     <div className="space-y-6">
@@ -468,20 +406,7 @@ export function InvoiceEditor({
         </Button>
         {invoice.id && (
           <>
-            <Button 
-              onClick={handleExportPDF} 
-              variant="outline"
-              disabled={exportPDFMutation.isPending}
-            >
-              {exportPDFMutation.isPending ? "Wird generiert..." : "PDF herunterladen"}
-            </Button>
-            <Button 
-              onClick={handleExportWord} 
-              variant="outline"
-              disabled={exportWord.isPending}
-            >
-              {exportWord.isPending ? "Wird generiert..." : "Word herunterladen"}
-            </Button>
+
           </>
         )}
       </div>

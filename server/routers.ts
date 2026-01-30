@@ -7,7 +7,7 @@ import { dashboardRouter } from "./dashboardRouter";
 import { teamRouter } from "./teamRouter";
 import { passwordAuthRouter } from "./passwordAuthRouter";
 import { invoiceRouter } from "./invoiceRouter";
-import { invoiceExportRouter } from "./invoiceExportRouter";
+
 import { invoiceSendRouter } from "./invoiceSendRouter";
 import { manualQuoteRouter } from "./manualQuoteRouter";
 
@@ -28,7 +28,7 @@ export const appRouter = router({
   team: teamRouter,
   passwordAuth: passwordAuthRouter,
   invoice: invoiceRouter,
-  invoiceExport: invoiceExportRouter,
+
   invoiceSend: invoiceSendRouter,
   manualQuote: manualQuoteRouter,
 });
