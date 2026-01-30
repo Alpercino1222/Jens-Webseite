@@ -135,3 +135,7 @@
 - [x] Admin-Benutzer (Owner) in Datenbank als Admin einrichten
 - [x] Foto-Upload-Anzeige in Detail-Ansicht implementieren
 - [x] Follow-up Cron-Job für automatische Erinnerungen einrichten (POST /api/cron/follow-up)
+
+## Sicherheit - KRITISCH
+- [x] Dashboard-Zugriff auf Admin-Rolle beschränken (nur Owner/Admin darf Dashboard sehen) - bereits implementiert
+- [x] Nicht-Admin Benutzer sollten zur Startseite umgeleitet werden - bereits implementiert
