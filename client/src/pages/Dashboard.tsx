@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "wouter";
+import DashboardLayout from "@/components/DashboardLayout";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
-import { getLoginUrl } from "@/const";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -24,12 +24,8 @@ import {
   Mail,
   FileText,
   Loader2,
-  LogIn,
-  LayoutDashboard,
-  LogOut,
-  Users,
 } from "lucide-react";
-import { COMPANY_CONFIG, DESIGN_CONFIG } from "../../../shared/siteConfig";
+import { COMPANY_CONFIG } from "../../../shared/siteConfig";
 
 type RequestStatus = "neu" | "in_bearbeitung" | "angebot_gesendet" | "abgelehnt" | "erledigt";
 
@@ -58,134 +54,45 @@ const SERVICE_LABELS: Record<string, string> = {
 };
 
 export function Dashboard() {
-  const { user, loading: authLoading } = useAuth();
-  const loginUrl = getLoginUrl();
+  const { user } = useAuth();
   const [statusFilter, setStatusFilter] = useState<RequestStatus | "alle">("alle");
-  
+
   const { data: requests, isLoading, refetch } = trpc.dashboard.getRequests.useQuery(
     statusFilter === "alle" ? undefined : { status: statusFilter },
     { enabled: !!user && user.role === "admin" }
   );
-  
+
   const { data: stats } = trpc.dashboard.getStats.useQuery(undefined, {
     enabled: !!user && user.role === "admin",
   });
 
-  // Auth Loading
-  if (authLoading) {
+  if (isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  // Nicht eingeloggt
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-              <LayoutDashboard className="w-8 h-8 text-primary" />
-            </div>
-            <CardTitle className="text-2xl">Betreiber-Dashboard</CardTitle>
-            <p className="text-muted-foreground mt-2">
-              Bitte melden Sie sich an, um auf das Dashboard zuzugreifen.
-            </p>
-          </CardHeader>
-          <CardContent>
-            <Button asChild className="w-full" size="lg">
-              <a href={loginUrl}>
-                <LogIn className="w-4 h-4 mr-2" />
-                Anmelden
-              </a>
-            </Button>
-            <div className="mt-4 text-center">
-              <Link href="/" className="text-sm text-muted-foreground hover:text-primary">
-                ← Zurück zur Startseite
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-  // Kein Admin
-  if (user.role !== "admin") {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl text-destructive">Zugriff verweigert</CardTitle>
-            <p className="text-muted-foreground mt-2">
-              Sie haben keine Berechtigung, auf das Dashboard zuzugreifen.
-            </p>
-          </CardHeader>
-          <CardContent>
-            <Button asChild variant="outline" className="w-full">
-              <Link href="/">
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Zurück zur Startseite
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <DashboardLayout>
+        <div className="flex items-center justify-center h-96">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </DashboardLayout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b">
-        <div className="container py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Link href="/">
-                <img
-                  src={DESIGN_CONFIG.logo}
-                  alt={DESIGN_CONFIG.logoAlt}
-                  className="h-10 w-auto"
-                />
-              </Link>
-              <div>
-                <h1 className="text-lg font-semibold">Dashboard</h1>
-                <p className="text-sm text-muted-foreground">Anfragenverwaltung</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground hidden sm:block">
-                {user.name || user.email}
-              </span>
-              <Link href="/team-management">
-                <Button variant="outline" size="sm">
-                  <Users className="w-4 h-4" />
-                </Button>
-              </Link>
-              <Button variant="outline" size="sm" onClick={() => refetch()}>
-                <RefreshCw className="w-4 h-4" />
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  // Logout durch Cookie löschen
-                  document.cookie = "session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-                  window.location.href = "/";
-                }}
-              >
-                <LogOut className="w-4 h-4" />
-              </Button>
-            </div>
+    <DashboardLayout>
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-3xl font-bold">Dashboard</h1>
+            <p className="text-gray-600 mt-1">Anfragenverwaltung</p>
           </div>
+          <Button onClick={() => refetch()} variant="outline" size="lg">
+            <RefreshCw className="w-4 h-4 mr-2" />
+            Aktualisieren
+          </Button>
         </div>
-      </header>
 
-      <main className="container py-6">
         {/* Statistik-Karten */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           <Card>
             <CardContent className="p-4">
               <div className="text-2xl font-bold">{stats?.total || 0}</div>
@@ -225,110 +132,91 @@ export function Dashboard() {
         </div>
 
         {/* Filter */}
-        <div className="flex items-center gap-4 mb-6">
-          <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-muted-foreground" />
-            <span className="text-sm font-medium">Filter:</span>
+        <Card className="p-6">
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
+              <Filter className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm font-medium">Filter:</span>
+            </div>
+            <Select
+              value={statusFilter}
+              onValueChange={(value) => setStatusFilter(value as RequestStatus | "alle")}
+            >
+              <SelectTrigger className="w-48">
+                <SelectValue placeholder="Status wählen" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="alle">Alle Anfragen</SelectItem>
+                <SelectItem value="neu">Neu</SelectItem>
+                <SelectItem value="in_bearbeitung">In Bearbeitung</SelectItem>
+                <SelectItem value="angebot_gesendet">Angebot gesendet</SelectItem>
+                <SelectItem value="abgelehnt">Abgelehnt</SelectItem>
+                <SelectItem value="erledigt">Erledigt</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-          <Select
-            value={statusFilter}
-            onValueChange={(value) => setStatusFilter(value as RequestStatus | "alle")}
-          >
-            <SelectTrigger className="w-48">
-              <SelectValue placeholder="Status wählen" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="alle">Alle Anfragen</SelectItem>
-              <SelectItem value="neu">Neu</SelectItem>
-              <SelectItem value="in_bearbeitung">In Bearbeitung</SelectItem>
-              <SelectItem value="angebot_gesendet">Angebot gesendet</SelectItem>
-              <SelectItem value="abgelehnt">Abgelehnt</SelectItem>
-              <SelectItem value="erledigt">Erledigt</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        </Card>
 
-        {/* Anfragen-Liste */}
-        {isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          </div>
-        ) : requests && requests.length > 0 ? (
-          <div className="space-y-4">
-            {requests.map((request) => (
-              <Link key={request.id} href={`/dashboard/${request.id}`}>
-                <Card className="hover:shadow-md transition-shadow cursor-pointer">
-                  <CardContent className="p-4">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                      {/* Linke Seite: Hauptinfos */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-3 mb-2">
-                          <Badge className={STATUS_COLORS[request.status as RequestStatus]}>
-                            {STATUS_LABELS[request.status as RequestStatus]}
-                          </Badge>
-                          <span className="text-sm text-muted-foreground">
-                            #{request.id}
-                          </span>
-                        </div>
-                        
-                        <div className="flex items-center gap-2 mb-1">
-                          <User className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                          <span className="font-medium truncate">{request.contactName}</span>
-                        </div>
-                        
-                        <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
-                          <span className="flex items-center gap-1">
-                            <FileText className="w-3 h-3" />
-                            {(request.services as string[]).map(s => SERVICE_LABELS[s] || s).join(", ")}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <MapPin className="w-3 h-3" />
-                            {request.postalCode} {request.city}
-                          </span>
-                        </div>
+        {/* Anfragen Liste */}
+        <div className="space-y-4">
+          {!requests || requests.length === 0 ? (
+            <Card className="p-12 text-center">
+              <p className="text-muted-foreground">Keine Anfragen gefunden</p>
+            </Card>
+          ) : (
+            requests.map((request) => (
+              <Card key={request.id} className="p-6 hover:shadow-lg transition">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-3">
+                      <h3 className="text-lg font-semibold">{request.contactName}</h3>
+                      <Badge className={STATUS_COLORS[request.status as RequestStatus]}>
+                        {STATUS_LABELS[request.status as RequestStatus]}
+                      </Badge>
+                    </div>
+
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Mail className="w-4 h-4" />
+                        <span>{request.contactEmail}</span>
                       </div>
-                      
-                      {/* Rechte Seite: Datum & Kontakt */}
-                      <div className="flex flex-col items-end gap-1 text-sm">
-                        <div className="flex items-center gap-1 text-muted-foreground">
-                          <Calendar className="w-3 h-3" />
-                          {new Date(request.createdAt).toLocaleDateString("de-DE", {
-                            day: "2-digit",
-                            month: "2-digit",
-                            year: "numeric",
-                          })}
-                        </div>
-                        <div className="flex items-center gap-1 text-muted-foreground">
-                          <Mail className="w-3 h-3" />
-                          <span className="truncate max-w-[150px]">{request.contactEmail}</span>
-                        </div>
-                        {request.contactPhone && (
-                          <div className="flex items-center gap-1 text-muted-foreground">
-                            <Phone className="w-3 h-3" />
-                            {request.contactPhone}
-                          </div>
-                        )}
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Phone className="w-4 h-4" />
+                        <span>{request.contactPhone}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <MapPin className="w-4 h-4" />
+                        <span>{request.postalCode} {request.city}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Calendar className="w-4 h-4" />
+                        <span>{new Date(request.createdAt).toLocaleDateString("de-DE")}</span>
                       </div>
                     </div>
-                  </CardContent>
-                </Card>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <Card>
-            <CardContent className="py-12 text-center">
-              <FileText className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-              <h3 className="text-lg font-medium mb-2">Keine Anfragen gefunden</h3>
-              <p className="text-muted-foreground">
-                {statusFilter === "alle"
-                  ? "Es sind noch keine Anfragen eingegangen."
-                  : `Keine Anfragen mit Status "${STATUS_LABELS[statusFilter as RequestStatus]}".`}
-              </p>
-            </CardContent>
-          </Card>
-        )}
-      </main>
-    </div>
+
+                    {request.services && request.services.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {request.services.map((service: string) => (
+                          <Badge key={service} variant="outline">
+                            {SERVICE_LABELS[service] || service}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <Link href={`/dashboard/${request.id}`}>
+                    <Button size="sm">
+                      <FileText className="w-4 h-4 mr-2" />
+                      Details
+                    </Button>
+                  </Link>
+                </div>
+              </Card>
+            ))
+          )}
+        </div>
+      </div>
+    </DashboardLayout>
   );
 }

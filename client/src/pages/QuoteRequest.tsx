@@ -246,7 +246,7 @@ export default function QuoteRequest() {
                 +49 15510 734263
               </a>
               <div className="text-right">
-                <p className="text-sm font-medium text-primary">Angebotsanfrage</p>
+                <p className="text-sm font-medium text-primary">Garten- und Gebäudeservice</p>
                 <p className="text-xs text-muted-foreground">Sulzbach und Umgebung</p>
               </div>
             </div>

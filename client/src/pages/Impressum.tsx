@@ -140,7 +140,7 @@ export default function Impressum() {
 
           <div className="mt-8 text-center">
             <Link href="/" className="text-primary hover:underline">
-              ← Zurück zur Angebotsanfrage
+              ← Zurück zum Garten- und Gebäudeservice
             </Link>
           </div>
         </div>

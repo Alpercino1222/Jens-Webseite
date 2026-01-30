@@ -88,7 +88,7 @@ export default function Datenschutz() {
               <CardTitle>3. Datenerfassung auf dieser Website</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-muted-foreground">
-              <h3 className="font-semibold text-foreground">Kontaktformular / Angebotsanfrage</h3>
+              <h3 className="font-semibold text-foreground">Kontaktformular / Garten- und Gebäudeservice</h3>
               <p>
                 Wenn Sie uns per Kontaktformular Anfragen zukommen lassen, werden Ihre Angaben aus dem 
                 Anfrageformular inklusive der von Ihnen dort angegebenen Kontaktdaten zwecks Bearbeitung 
@@ -189,7 +189,7 @@ export default function Datenschutz() {
 
           <div className="mt-8 text-center">
             <Link href="/" className="text-primary hover:underline">
-              ← Zurück zur Angebotsanfrage
+              ← Zurück zum Garten- und Gebäudeservice
             </Link>
           </div>
         </div>

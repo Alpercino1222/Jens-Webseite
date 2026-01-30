@@ -220,3 +220,7 @@
 - [x] Invoice-Seite im Dashboard erstellen (Invoices.tsx)
 - [x] Rechnungs-Archiv mit Übersicht implementieren (InvoiceArchive.tsx)
 - [x] Dashboard-Navigation aktualisieren
+
+## Bugs & Änderungen
+- [x] Dashboard zeigt keine Veränderungen - Dashboard in DashboardLayout integriert
+- [x] "Angebotsanfrage" in "Garten- und Gebäudeservice" geändert
