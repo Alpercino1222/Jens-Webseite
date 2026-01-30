@@ -136,11 +136,12 @@ export function InvoiceEditor({
     }
   }, [requestQuery.data, requestId, servicesLoaded]);
 
-  // Berechne Summen
+  // Berechne Summen (Kleingewerbe - ohne MwSt)
   useEffect(() => {
     const subtotal = invoice.lineItems.reduce((sum, item) => sum + item.total, 0);
-    const tax = Math.round(subtotal * 0.19);
-    const total = subtotal + tax;
+    // Kleingewerbe: keine MwSt
+    const tax = 0;
+    const total = subtotal;
 
     setInvoice((prev) => ({
       ...prev,
@@ -223,8 +224,18 @@ export function InvoiceEditor({
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Rechnung erstellen</h2>
         <div className="text-right">
-          <p className="text-sm text-gray-500">Rechnungsnummer</p>
-          <p className="text-lg font-mono">{invoice.invoiceNumber}</p>
+          <label className="block text-sm text-gray-500 mb-1">Rechnungsnummer</label>
+          <Input
+            value={invoice.invoiceNumber}
+            onChange={(e) =>
+              setInvoice((prev) => ({
+                ...prev,
+                invoiceNumber: e.target.value,
+              }))
+            }
+            className="text-lg font-mono text-right w-48"
+            placeholder="RG-YYYYMMDD-XXX"
+          />
         </div>
       </div>
 
@@ -369,21 +380,16 @@ export function InvoiceEditor({
         </Button>
       </Card>
 
-      {/* Summen */}
+      {/* Summen (Kleingewerbe - ohne MwSt) */}
       <Card className="p-6">
         <div className="space-y-2 text-right">
-          <div className="flex justify-between">
-            <span>Zwischensumme:</span>
-            <span>€ {(invoice.subtotal / 100).toFixed(2)}</span>
-          </div>
-          <div className="flex justify-between">
-            <span>MwSt. (19%):</span>
-            <span>€ {(invoice.tax / 100).toFixed(2)}</span>
-          </div>
           <div className="flex justify-between text-lg font-bold border-t pt-2">
             <span>Gesamtbetrag:</span>
-            <span>€ {(invoice.total / 100).toFixed(2)}</span>
+            <span>€ {(invoice.subtotal / 100).toFixed(2)}</span>
           </div>
+          <p className="text-sm text-gray-500 italic mt-2">
+            Gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung).
+          </p>
         </div>
       </Card>
 
