@@ -4,13 +4,19 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { trpc } from "@/lib/trpc";
 import { format } from "date-fns";
 import { de } from "date-fns/locale";
-import { Plus, Search, Download, Mail } from "lucide-react";
+import { Plus, Search, Download, Mail, Share2, Eye } from "lucide-react";
 import { InvoiceEditor } from "@/components/InvoiceEditor";
 import { toast } from "sonner";
+
+// Erkennt iOS/Safari
+const isIOS = () => {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+};
 
 export function InvoicesPage() {
   const [selectedRequestId, setSelectedRequestId] = useState<number | null>(null);
@@ -18,6 +24,9 @@ export function InvoicesPage() {
   const [showInvoiceEditor, setShowInvoiceEditor] = useState(false);
   const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<number | null>(null);
   const [sendingInvoiceId, setSendingInvoiceId] = useState<number | null>(null);
+  const [showShareDialog, setShowShareDialog] = useState(false);
+  const [currentPdfUrl, setCurrentPdfUrl] = useState<string | null>(null);
+  const [currentInvoiceNumber, setCurrentInvoiceNumber] = useState<string>("");
 
   // Hole alle Anfragen
   const requestsQuery = trpc.dashboard.getRequests.useQuery();
@@ -88,7 +97,8 @@ export function InvoicesPage() {
     }
   };
 
-  const handleDownloadPDF = async (invoiceId: number, openInBrowser: boolean = false) => {
+  // Öffne PDF im Browser (für alle Geräte)
+  const handleOpenPDF = async (invoiceId: number, invoiceNumber: string) => {
     try {
       setDownloadingInvoiceId(invoiceId);
       
@@ -108,23 +118,84 @@ export function InvoicesPage() {
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       
-      if (openInBrowser) {
-        // Öffne PDF im Browser
-        window.open(url, '_blank');
-        toast.success("PDF wird im Browser geöffnet");
+      // Öffne PDF im neuen Tab
+      window.open(url, '_blank');
+      
+      // Für iOS: Zeige Hinweis zum Speichern
+      if (isIOS()) {
+        setCurrentPdfUrl(url);
+        setCurrentInvoiceNumber(invoiceNumber);
+        setShowShareDialog(true);
       } else {
-        // Download PDF
+        toast.success("PDF wird im Browser geöffnet");
+        // URL nach kurzer Verzögerung freigeben (nicht auf iOS)
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      }
+    } catch (error) {
+      console.error("Fehler beim PDF-Öffnen:", error);
+      toast.error("Fehler beim Öffnen");
+    } finally {
+      setDownloadingInvoiceId(null);
+    }
+  };
+
+  // Download PDF (für Desktop)
+  const handleDownloadPDF = async (invoiceId: number, invoiceNumber: string) => {
+    try {
+      setDownloadingInvoiceId(invoiceId);
+      
+      const response = await fetch("/api/invoice/pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ invoiceId }),
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error("API Error:", errorData);
+        toast.error("PDF konnte nicht generiert werden");
+        return;
+      }
+
+      const blob = await response.blob();
+      
+      // Auf iOS: Nutze Share API wenn verfügbar, sonst öffne im Browser
+      if (isIOS()) {
+        // Versuche Web Share API (funktioniert auf neueren iOS Versionen)
+        if (navigator.share && navigator.canShare) {
+          try {
+            const file = new File([blob], `${invoiceNumber}.pdf`, { type: 'application/pdf' });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                files: [file],
+                title: `Rechnung ${invoiceNumber}`,
+              });
+              toast.success("PDF zum Teilen bereit");
+              return;
+            }
+          } catch (shareError) {
+            console.log("Share API nicht verfügbar, öffne im Browser");
+          }
+        }
+        
+        // Fallback: Öffne im Browser mit Hinweis
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank');
+        setCurrentPdfUrl(url);
+        setCurrentInvoiceNumber(invoiceNumber);
+        setShowShareDialog(true);
+      } else {
+        // Desktop: Normaler Download
+        const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = `Rechnung_${invoiceId}.pdf`;
+        link.download = `${invoiceNumber}.pdf`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         toast.success("PDF erfolgreich heruntergeladen");
+        setTimeout(() => URL.revokeObjectURL(url), 100);
       }
-      
-      // URL nach kurzer Verzögerung freigeben
-      setTimeout(() => URL.revokeObjectURL(url), 100);
     } catch (error) {
       console.error("Fehler beim PDF-Download:", error);
       toast.error("Fehler beim Download");
@@ -200,24 +271,39 @@ export function InvoicesPage() {
                       </div>
                     </div>
                     <div className="flex gap-2 mt-4 flex-wrap">
+                      {/* Auf iOS: Zeige "Öffnen & Speichern" Button, auf Desktop: "Herunterladen" */}
+                      {isIOS() ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDownloadPDF(invoice.id, invoice.invoiceNumber)}
+                          disabled={downloadingInvoiceId === invoice.id}
+                          className="gap-2"
+                        >
+                          <Share2 className="w-4 h-4" />
+                          {downloadingInvoiceId === invoice.id ? "Wird geladen..." : "PDF teilen/speichern"}
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDownloadPDF(invoice.id, invoice.invoiceNumber)}
+                          disabled={downloadingInvoiceId === invoice.id}
+                          className="gap-2"
+                        >
+                          <Download className="w-4 h-4" />
+                          {downloadingInvoiceId === invoice.id ? "Wird geladen..." : "Herunterladen"}
+                        </Button>
+                      )}
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => handleDownloadPDF(invoice.id, false)}
+                        onClick={() => handleOpenPDF(invoice.id, invoice.invoiceNumber)}
                         disabled={downloadingInvoiceId === invoice.id}
                         className="gap-2"
                       >
-                        <Download className="w-4 h-4" />
-                        {downloadingInvoiceId === invoice.id ? "Wird geladen..." : "Herunterladen"}
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleDownloadPDF(invoice.id, true)}
-                        disabled={downloadingInvoiceId === invoice.id}
-                        className="gap-2"
-                      >
-                        {downloadingInvoiceId === invoice.id ? "Wird geladen..." : "Im Browser öffnen"}
+                        <Eye className="w-4 h-4" />
+                        {downloadingInvoiceId === invoice.id ? "Wird geladen..." : "Ansehen"}
                       </Button>
                       <Button
                         variant="default"
@@ -259,6 +345,36 @@ export function InvoicesPage() {
           </DialogContent>
         </Dialog>
       )}
+
+      {/* iOS Speicher-Hinweis Dialog */}
+      <Dialog open={showShareDialog} onOpenChange={setShowShareDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>PDF speichern auf iPhone/iPad</DialogTitle>
+            <DialogDescription>
+              Die PDF wurde in einem neuen Tab geöffnet.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <h4 className="font-semibold text-blue-800 mb-2">So speichern Sie die PDF:</h4>
+              <ol className="text-sm text-blue-700 space-y-2 list-decimal list-inside">
+                <li>Tippen Sie auf das <strong>Teilen-Symbol</strong> (Quadrat mit Pfeil nach oben)</li>
+                <li>Wählen Sie <strong>"In Dateien sichern"</strong></li>
+                <li>Wählen Sie einen Speicherort und tippen Sie auf <strong>"Sichern"</strong></li>
+              </ol>
+            </div>
+            <p className="text-sm text-gray-500">
+              Alternativ können Sie die Rechnung auch direkt per E-Mail an den Kunden senden.
+            </p>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setShowShareDialog(false)}>
+              Verstanden
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }

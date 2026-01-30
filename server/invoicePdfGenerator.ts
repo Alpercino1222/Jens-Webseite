@@ -15,6 +15,30 @@ interface LineItem {
   unitPrice: number;
 }
 
+// Finde Logo-Pfad - prüfe mehrere mögliche Orte
+function findLogoPath(): string | null {
+  const possiblePaths = [
+    path.join(__dirname, "assets", "logo.jpeg"),
+    path.join(__dirname, "..", "server", "assets", "logo.jpeg"),
+    path.join(process.cwd(), "server", "assets", "logo.jpeg"),
+    "/home/ubuntu/j-company-angebot/server/assets/logo.jpeg",
+  ];
+  
+  for (const logoPath of possiblePaths) {
+    try {
+      if (fs.existsSync(logoPath)) {
+        console.log("Logo gefunden:", logoPath);
+        return logoPath;
+      }
+    } catch (e) {
+      // Ignoriere Fehler und versuche nächsten Pfad
+    }
+  }
+  
+  console.warn("Logo nicht gefunden in:", possiblePaths);
+  return null;
+}
+
 export async function generateInvoicePDF(invoiceId: number): Promise<Buffer> {
   return new Promise(async (resolve, reject) => {
     try {
@@ -47,15 +71,14 @@ export async function generateInvoicePDF(invoiceId: number): Promise<Buffer> {
       doc.on("data", (chunk: any) => chunks.push(chunk));
 
       // ===== HEADER BEREICH =====
-      // Logo einfügen (oben links) - mit Error Handling
-      const logoPath = path.join(__dirname, "assets", "logo.jpeg");
-      try {
-        if (fs.existsSync(logoPath)) {
+      // Logo einfügen (oben links) - mit robustem Pfad-Finding
+      const logoPath = findLogoPath();
+      if (logoPath) {
+        try {
           doc.image(logoPath, 40, 30, { width: 100, height: 100 });
+        } catch (logoError) {
+          console.error("Fehler beim Laden des Logos:", logoError);
         }
-      } catch (logoError) {
-        console.warn("Could not load logo:", logoError);
-        // Kein Logo - weitermachen
       }
 
       // Rechnungstitel und Nummer (rechts)

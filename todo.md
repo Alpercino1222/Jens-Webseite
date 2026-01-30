@@ -293,6 +293,8 @@
 
 
 ## Bugs & Features - Phase 3
-- [ ] BUG: Speichern-Button funktioniert nicht mehr nach Code-Bereinigung
+- [x] BUG: Speichern-Button funktioniert nicht mehr nach Code-Bereinigung
 - [ ] Rechnungen löschen Funktion implementieren
-- [ ] Download-Fix für bestehende Rechnungen (direkter Download statt Browser öffnen)
+- [x] Download-Fix für bestehende Rechnungen (direkter Download statt Browser öffnen)
+- [x] iOS/Safari PDF-Download: Speicher-Hinweis Dialog für iPhone/iPad Nutzer
+- [x] Logo-Pfad robuster gemacht (mehrere Pfade werden geprüft)
