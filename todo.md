@@ -290,3 +290,9 @@
 - [x] Firmenlogo in PDF-Rechnung einfügen (oben links)
 - [x] Bankdaten und Zahlungsbedingungen im Footer hinzufügen
 - [x] Email-Versand Button für PDF-Rechnung implementieren
+
+
+## Bugs & Features - Phase 3
+- [ ] BUG: Speichern-Button funktioniert nicht mehr nach Code-Bereinigung
+- [ ] Rechnungen löschen Funktion implementieren
+- [ ] Download-Fix für bestehende Rechnungen (direkter Download statt Browser öffnen)

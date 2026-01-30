@@ -167,3 +167,14 @@ export const getInvoicesByRequestId = async (requestId: number) => {
     .from(invoices)
     .where(eq(invoices.requestId, requestId));
 };
+
+/**
+ * Lösche Rechnung
+ */
+export const deleteInvoice = async (invoiceId: number) => {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.delete(invoices).where(eq(invoices.id, invoiceId));
+  return { success: true };
+};

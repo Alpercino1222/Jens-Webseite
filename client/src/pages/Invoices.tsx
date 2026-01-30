@@ -249,6 +249,10 @@ export function InvoicesPage() {
               customerEmail={selectedRequest?.contactEmail || ""}
               customerPostalCode={selectedRequest?.postalCode || ""}
               customerCity={selectedRequest?.city || ""}
+              onSave={() => {
+                setShowInvoiceEditor(false);
+                invoicesQuery.refetch();
+              }}
             />
           </DialogContent>
         </Dialog>

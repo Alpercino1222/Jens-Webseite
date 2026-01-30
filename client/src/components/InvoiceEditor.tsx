@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
 import { format } from "date-fns";
 import { de } from "date-fns/locale";
+import { toast } from "sonner";
 
 interface LineItem {
   description: string;
@@ -203,11 +204,14 @@ export function InvoiceEditor({
         id: result.invoiceId,
       }));
 
+      toast.success("Rechnung erfolgreich gespeichert!");
+
       if (onSave) {
-        onSave(invoice);
+        onSave({ ...invoice, id: result.invoiceId });
       }
     } catch (error) {
       console.error("Fehler beim Speichern der Rechnung:", error);
+      toast.error("Fehler beim Speichern der Rechnung");
     }
   };
 
