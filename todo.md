@@ -142,3 +142,15 @@
 
 ## Bugs
 - [x] Nach Login wird Benutzer nicht zum Dashboard weitergeleitet (bleibt auf Startseite) - BEHOBEN
+
+## Benutzerverwaltungs-System
+- [ ] Datenbankschema erweitern (Mitarbeiter-Rollen, Einladungs-Status)
+- [ ] Backend-API für Mitarbeiter-Verwaltung
+- [ ] Mitarbeiter einladen (per E-Mail)
+- [ ] Rollen-System (Admin, Editor, Viewer)
+- [ ] Mitarbeiter-Verwaltungs-Seite im Dashboard
+- [ ] Zugriffskontrolle basierend auf Rollen
+
+## Logout & Admin-Transfer
+- [x] Logout-Button im Dashboard hinzufügen
+- [ ] Admin-Transfer-Link für Kundenübergabe erstellen

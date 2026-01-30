@@ -26,6 +26,7 @@ import {
   Loader2,
   LogIn,
   LayoutDashboard,
+  LogOut,
 } from "lucide-react";
 import { COMPANY_CONFIG, DESIGN_CONFIG } from "../../../shared/siteConfig";
 
@@ -159,6 +160,17 @@ export function Dashboard() {
               </span>
               <Button variant="outline" size="sm" onClick={() => refetch()}>
                 <RefreshCw className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  // Logout durch Cookie löschen
+                  document.cookie = "session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+                  window.location.href = "/";
+                }}
+              >
+                <LogOut className="w-4 h-4" />
               </Button>
             </div>
           </div>
