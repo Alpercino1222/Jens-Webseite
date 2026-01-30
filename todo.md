@@ -139,3 +139,6 @@
 ## Sicherheit - KRITISCH
 - [x] Dashboard-Zugriff auf Admin-Rolle beschränken (nur Owner/Admin darf Dashboard sehen) - bereits implementiert
 - [x] Nicht-Admin Benutzer sollten zur Startseite umgeleitet werden - bereits implementiert
+
+## Bugs
+- [x] Nach Login wird Benutzer nicht zum Dashboard weitergeleitet (bleibt auf Startseite) - BEHOBEN
