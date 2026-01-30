@@ -15,7 +15,7 @@ export const COMPANY_CONFIG = {
   
   // Inhaber
   owner: {
-    name: "Jens Jezusek",
+    name: "Jens Jezussek",
     title: "Inhaber",
   },
   
@@ -95,7 +95,7 @@ export const DESIGN_CONFIG = {
   
   // Inhaberbild (falls separates Bild gewünscht)
   ownerImage: "/inhaber.jpeg",
-  ownerImageAlt: "Jens Jezusek - Inhaber von J.Company",
+  ownerImageAlt: "Jens Jezussek - Inhaber von J.Company",
 };
 
 // ==================== DIENSTLEISTUNGEN ====================

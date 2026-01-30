@@ -11,7 +11,7 @@ export const INVOICE_CONFIG = {
     name: "J.Company",
     fullName: "J.Company Garten und Gebäudeservice",
     owner: {
-      name: "Jens Jezusek",
+      name: "Jens Jezussek",
       title: "Inhaber",
     },
     address: {

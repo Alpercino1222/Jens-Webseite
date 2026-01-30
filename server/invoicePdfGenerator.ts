@@ -178,7 +178,7 @@ export async function generateInvoicePDF(invoiceId: number): Promise<Buffer> {
       
       currentY += 12;
       doc.fontSize(8).font("Helvetica");
-      doc.text("Kontoinhaber: Jens Jezusek", 40, currentY);
+      doc.text("Kontoinhaber: Jens Jezussek", 40, currentY);
       currentY += 10;
       doc.text("IBAN: DE89 5001 0517 0000 0000 00", 40, currentY);
       currentY += 10;

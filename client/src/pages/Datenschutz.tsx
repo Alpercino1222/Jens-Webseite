@@ -68,7 +68,7 @@ export default function Datenschutz() {
               </p>
               <p>
                 J.Company Garten und Gebäudeservice<br />
-                Jens Jezusek<br />
+                Jens Jezussek<br />
                 Hochstraße 37<br />
                 66280 Sulzbach/Saar<br />
                 <br />

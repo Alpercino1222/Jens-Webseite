@@ -51,7 +51,7 @@ describe("Site Configuration", () => {
     
     expect(COMPANY_CONFIG.name).toBe("J.Company");
     expect(COMPANY_CONFIG.fullName).toBe("J.Company Garten und Gebäudeservice");
-    expect(COMPANY_CONFIG.owner.name).toBe("Jens Jezusek");
+    expect(COMPANY_CONFIG.owner.name).toBe("Jens Jezussek");
     expect(COMPANY_CONFIG.contact.phone).toBe("+49 15510 734263");
     expect(COMPANY_CONFIG.serviceArea.radius).toBe(50);
     expect(COMPANY_CONFIG.location.city).toBe("Sulzbach/Saar");

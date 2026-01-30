@@ -27,7 +27,7 @@ export function SuccessMessage({ onReset }: SuccessMessageProps) {
           Vielen Dank für Ihre Anfrage!
         </h1>
         <p className="text-lg text-muted-foreground">
-          Ihre Angaben wurden erfolgreich an Herr Jezusek,<br />Inhaber von 
+          Ihre Angaben wurden erfolgreich an Herr Jezussek,<br />Inhaber von 
           <strong className="text-foreground">J.Company Garten und Gebäudeservice</strong> übermittelt.
         </p>
       </div>

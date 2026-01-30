@@ -16,8 +16,8 @@ const services = [
   {
     title: 'Rollrasen verlegen',
     description: 'Wir bieten die fachgerechte Rollrasenverlegung für private und gewerbliche Außenanlagen. Von der optimalen Bodenvorbereitung bis zur präzisen Verlegung sorgen wir für eine sofort belastbare Rasenfläche.',
-    image: '/service-rollrasen.jpg',
-    imagePosition: 'object-top',
+    image: '/service-rollrasen-new.jpg',
+    imagePosition: 'object-center',
   },
   {
     title: 'Entrümpelung',
