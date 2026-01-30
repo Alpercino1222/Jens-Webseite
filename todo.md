@@ -262,3 +262,11 @@
 
 ## Bugs
 - [x] PDF-Download funktioniert auf Smartphone nicht - Behoben mit Blob statt Data URL
+
+
+## Manuelle Kundenerfassung
+- [ ] Backend-API für manuelle Anfrage-Erstellung (createQuoteRequest Procedure)
+- [ ] Frontend-Modal für Kundenerfassung
+- [ ] "Neue Anfrage"-Button im Dashboard
+- [ ] Validierung der Eingabefelder
+- [ ] Services-Auswahl im Modal

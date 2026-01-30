@@ -9,6 +9,7 @@ import { passwordAuthRouter } from "./passwordAuthRouter";
 import { invoiceRouter } from "./invoiceRouter";
 import { invoiceExportRouter } from "./invoiceExportRouter";
 import { invoiceSendRouter } from "./invoiceSendRouter";
+import { manualQuoteRouter } from "./manualQuoteRouter";
 
 export const appRouter = router({
   system: systemRouter,
@@ -29,6 +30,7 @@ export const appRouter = router({
   invoice: invoiceRouter,
   invoiceExport: invoiceExportRouter,
   invoiceSend: invoiceSendRouter,
+  manualQuote: manualQuoteRouter,
 });
 
 export type AppRouter = typeof appRouter;

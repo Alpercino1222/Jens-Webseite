@@ -16,6 +16,7 @@ export function InvoicesPage() {
   const [selectedRequestId, setSelectedRequestId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [showInvoiceEditor, setShowInvoiceEditor] = useState(false);
+  const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<number | null>(null);
 
   // Hole alle Anfragen
   const requestsQuery = trpc.dashboard.getRequests.useQuery();
@@ -28,8 +29,8 @@ export function InvoicesPage() {
   );
   const invoices = invoicesQuery.data || [];
 
-  // Export Hooks
-  const exportPDF = trpc.invoiceExport.exportPDF.useQuery(
+  // Export Query
+  const exportPDFQuery = trpc.invoiceExport.exportPDF.useQuery(
     { invoiceId: 0 },
     { enabled: false }
   );
@@ -64,8 +65,10 @@ export function InvoicesPage() {
 
   const handleDownloadPDF = async (invoiceId: number) => {
     try {
-      const result = await exportPDF.refetch();
-      if (!result.data) {
+      setDownloadingInvoiceId(invoiceId);
+      const result = await exportPDFQuery.refetch();
+
+      if (!result.data || !result.data.data) {
         toast.error("PDF konnte nicht generiert werden");
         return;
       }
@@ -76,12 +79,12 @@ export function InvoicesPage() {
       for (let i = 0; i < binaryString.length; i++) {
         bytes[i] = binaryString.charCodeAt(i);
       }
-      const blob = new Blob([bytes], { type: result.data.mimeType });
+      const blob = new Blob([bytes], { type: result.data.mimeType || "application/pdf" });
       const url = URL.createObjectURL(blob);
 
       const link = document.createElement("a");
       link.href = url;
-      link.download = result.data.filename;
+      link.download = result.data.filename || `Rechnung-${invoiceId}.pdf`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -91,6 +94,8 @@ export function InvoicesPage() {
     } catch (error) {
       console.error("Fehler beim PDF-Download:", error);
       toast.error("Fehler beim Download");
+    } finally {
+      setDownloadingInvoiceId(null);
     }
   };
 
@@ -201,10 +206,10 @@ export function InvoicesPage() {
                               variant="outline"
                               className="gap-1"
                               onClick={() => handleDownloadPDF(invoice.id)}
-                              disabled={exportPDF.isLoading}
+                              disabled={downloadingInvoiceId === invoice.id || exportPDFQuery.isFetching}
                             >
                               <Download className="w-4 h-4" />
-                              PDF
+                              {downloadingInvoiceId === invoice.id ? "..." : "PDF"}
                             </Button>
                           </div>
                         </div>
