@@ -103,17 +103,17 @@ export async function generateInvoicePDF(invoiceId: number): Promise<Buffer> {
       // ===== TABELLE MIT POSITIONEN =====
       const tableTop = 240;
       const col1 = 40;      // Beschreibung
-      const col2 = 350;     // Menge
-      const col3 = 420;     // Preis
-      const col4 = 520;     // Gesamt
+      const col2 = 300;     // Menge (verschoben nach links)
+      const col3 = 380;     // Preis
+      const col4 = 480;     // Gesamt (mehr Platz)
 
       // Tabellenkopf mit Hintergrund
       doc.rect(40, tableTop, 520, 20).fill("#f0f0f0");
       doc.fontSize(9).font("Helvetica-Bold").fillColor("#000000");
       doc.text("Beschreibung", col1 + 5, tableTop + 5);
-      doc.text("Menge", col2 + 5, tableTop + 5);
-      doc.text("Preis", col3 + 5, tableTop + 5);
-      doc.text("Gesamt", col4 + 5, tableTop + 5);
+      doc.text("Menge", col2, tableTop + 5);
+      doc.text("Preis", col3, tableTop + 5);
+      doc.text("Gesamt", col4, tableTop + 5);
 
       // Trennlinie
       doc.moveTo(40, tableTop + 20).lineTo(560, tableTop + 20).stroke();
@@ -132,10 +132,10 @@ export async function generateInvoicePDF(invoiceId: number): Promise<Buffer> {
           subtotal += total;
 
           // Text mit Umbruch für lange Beschreibungen
-          doc.text(description, col1 + 5, currentY, { width: 280, height: 30 });
-          doc.text(quantity.toString(), col2 + 5, currentY, { align: "center" });
-          doc.text(`€ ${(unitPrice / 100).toFixed(2)}`, col3 - 40, currentY, { align: "right" });
-          doc.text(`€ ${(total / 100).toFixed(2)}`, col4 - 80, currentY, { align: "right" });
+          doc.text(description, col1 + 5, currentY, { width: 240, height: 30 });
+          doc.text(quantity.toString(), col2, currentY);
+          doc.text(`€ ${(unitPrice / 100).toFixed(2)}`, col3, currentY);
+          doc.text(`€ ${(total / 100).toFixed(2)}`, col4, currentY);
 
           currentY += 30;
         }
@@ -145,26 +145,23 @@ export async function generateInvoicePDF(invoiceId: number): Promise<Buffer> {
       doc.moveTo(40, currentY).lineTo(560, currentY).stroke();
       currentY += 10;
 
-      // ===== SUMMEN BEREICH =====
-      doc.fontSize(9).font("Helvetica");
+      // ===== SUMMEN BEREICH (Kleingewerbe - ohne MwSt) =====
+      currentY += 10;
       
-      // Zwischensumme
-      doc.text("Zwischensumme:", col1 + 5, currentY);
-      doc.text(`€ ${(invoice.subtotal / 100).toFixed(2)}`, col4 - 80, currentY, { align: "right" });
-      
-      currentY += 18;
-      doc.text("Steuer (19%):", col1 + 5, currentY);
-      doc.text(`€ ${(invoice.tax / 100).toFixed(2)}`, col4 - 80, currentY, { align: "right" });
-
-      currentY += 25;
-      // Gesamtbetrag mit Hintergrund
+      // Gesamtbetrag mit Hintergrund (ohne MwSt für Kleingewerbe)
       doc.rect(40, currentY - 5, 520, 25).fill("#e8f5e9");
       doc.fontSize(11).font("Helvetica-Bold").fillColor("#000000");
       doc.text("GESAMTBETRAG:", col1 + 5, currentY);
-      doc.text(`€ ${(invoice.total / 100).toFixed(2)}`, col4 - 80, currentY, { align: "right" });
+      // Bei Kleingewerbe ist subtotal = total (keine Steuer)
+      doc.text(`€ ${(invoice.subtotal / 100).toFixed(2)}`, col4, currentY);
+      
+      // Kleingewerbe-Hinweis nach §19 UStG
+      currentY += 30;
+      doc.fontSize(8).font("Helvetica-Oblique").fillColor("#666666");
+      doc.text("Gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung).", col1 + 5, currentY);
 
       // ===== ZAHLUNGSBEDINGUNGEN & BANKDATEN =====
-      currentY += 50;
+      currentY += 40;
       doc.fontSize(9).font("Helvetica-Bold").fillColor("#000000");
       doc.text("Zahlungsbedingungen:", 40, currentY);
       
