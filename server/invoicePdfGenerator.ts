@@ -16,176 +16,186 @@ interface LineItem {
 }
 
 export async function generateInvoicePDF(invoiceId: number): Promise<Buffer> {
-  // Lade Rechnung
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
-
-  const invoice = await db.select().from(invoices).where(eq(invoices.id, invoiceId)).limit(1).then((rows: any[]) => rows[0]);
-
-  if (!invoice) {
-    throw new Error(`Rechnung mit ID ${invoiceId} nicht gefunden`);
-  }
-
-  // Parse LineItems aus JSON
-  let items: LineItem[] = [];
-  try {
-    items = JSON.parse(invoice.lineItems || "[]");
-  } catch (e) {
-    console.warn("Could not parse lineItems:", e);
-  }
-
-  // Lade Request für Kundendaten
-  const request = invoice.requestId ? await db.select().from(requests).where(eq(requests.id, invoice.requestId)).limit(1).then((rows: any[]) => rows[0]) : null;
-
-  // Erstelle PDF Document mit größerem Margin
-  const doc = new PDFDocument({
-    size: "A4",
-    margin: 40,
-  });
-
-  // Buffer für PDF
-  const chunks: Buffer[] = [];
-  doc.on("data", (chunk: any) => chunks.push(chunk));
-
-  // ===== HEADER BEREICH =====
-  // Logo einfügen (oben links)
-  const logoPath = path.join(__dirname, "assets", "logo.jpeg");
-  if (fs.existsSync(logoPath)) {
+  return new Promise(async (resolve, reject) => {
     try {
-      doc.image(logoPath, 40, 30, { width: 100, height: 100 });
-    } catch (e) {
-      console.warn("Could not load logo:", e);
+      // Lade Rechnung
+      const db = await getDb();
+      if (!db) throw new Error("Database not available");
+
+      const invoice = await db.select().from(invoices).where(eq(invoices.id, invoiceId)).limit(1).then((rows: any[]) => rows[0]);
+
+      if (!invoice) {
+        throw new Error(`Rechnung mit ID ${invoiceId} nicht gefunden`);
+      }
+
+      // Parse LineItems aus JSON
+      let items: LineItem[] = [];
+      try {
+        items = JSON.parse(invoice.lineItems || "[]");
+      } catch (e) {
+        console.warn("Could not parse lineItems:", e);
+      }
+
+      // Erstelle PDF Document
+      const doc = new PDFDocument({
+        size: "A4",
+        margin: 40,
+      });
+
+      // Buffer für PDF
+      const chunks: Buffer[] = [];
+      doc.on("data", (chunk: any) => chunks.push(chunk));
+
+      // ===== HEADER BEREICH =====
+      // Logo einfügen (oben links) - mit Error Handling
+      const logoPath = path.join(__dirname, "assets", "logo.jpeg");
+      try {
+        if (fs.existsSync(logoPath)) {
+          doc.image(logoPath, 40, 30, { width: 100, height: 100 });
+        }
+      } catch (logoError) {
+        console.warn("Could not load logo:", logoError);
+        // Kein Logo - weitermachen
+      }
+
+      // Rechnungstitel und Nummer (rechts)
+      doc.fontSize(16).font("Helvetica-Bold").text("RECHNUNG", 350, 40);
+      doc.fontSize(9).font("Helvetica");
+      doc.text(`Rechnungsnummer: ${invoice.invoiceNumber}`, 350, 65);
+      doc.text(`Rechnungsdatum: ${new Date(invoice.invoiceDate).toLocaleDateString("de-DE")}`, 350, 75);
+      doc.text(`Fälligkeitsdatum: ${new Date(invoice.dueDate).toLocaleDateString("de-DE")}`, 350, 85);
+
+      // ===== KUNDENDATEN BEREICH =====
+      doc.fontSize(10).font("Helvetica-Bold").text("Rechnungsempfänger:", 40, 150);
+      doc.fontSize(9).font("Helvetica");
+      doc.text(invoice.customerName || "N/A", 40, 168);
+      if (invoice.customerPhone) {
+        doc.text(`Tel: ${invoice.customerPhone}`, 40, 180);
+      }
+      doc.text(`${invoice.customerPostalCode || ""} ${invoice.customerCity || ""}`, 40, 192);
+      if (invoice.customerEmail) {
+        doc.text(invoice.customerEmail, 40, 204);
+      }
+
+      // ===== TABELLE MIT POSITIONEN =====
+      const tableTop = 240;
+      const col1 = 40;      // Beschreibung
+      const col2 = 350;     // Menge
+      const col3 = 420;     // Preis
+      const col4 = 520;     // Gesamt
+
+      // Tabellenkopf mit Hintergrund
+      doc.rect(40, tableTop, 520, 20).fill("#f0f0f0");
+      doc.fontSize(9).font("Helvetica-Bold").fillColor("#000000");
+      doc.text("Beschreibung", col1 + 5, tableTop + 5);
+      doc.text("Menge", col2 + 5, tableTop + 5);
+      doc.text("Preis", col3 + 5, tableTop + 5);
+      doc.text("Gesamt", col4 + 5, tableTop + 5);
+
+      // Trennlinie
+      doc.moveTo(40, tableTop + 20).lineTo(560, tableTop + 20).stroke();
+
+      // Positionen
+      doc.fontSize(9).font("Helvetica");
+      let currentY = tableTop + 28;
+      let subtotal = 0;
+
+      if (items && items.length > 0) {
+        for (const item of items) {
+          const description = item.description || "Position";
+          const quantity = item.quantity || 1;
+          const unitPrice = item.unitPrice || 0;
+          const total = quantity * unitPrice;
+          subtotal += total;
+
+          // Text mit Umbruch für lange Beschreibungen
+          doc.text(description, col1 + 5, currentY, { width: 280, height: 30 });
+          doc.text(quantity.toString(), col2 + 5, currentY);
+          doc.text(`€ ${(unitPrice / 100).toFixed(2)}`, col3 + 5, currentY);
+          doc.text(`€ ${(total / 100).toFixed(2)}`, col4 + 5, currentY);
+
+          currentY += 30;
+        }
+      }
+
+      // Trennlinie vor Summen
+      doc.moveTo(40, currentY).lineTo(560, currentY).stroke();
+      currentY += 10;
+
+      // ===== SUMMEN BEREICH =====
+      doc.fontSize(9).font("Helvetica");
+      
+      // Zwischensumme
+      doc.text("Zwischensumme:", col3 + 5, currentY);
+      doc.text(`€ ${(invoice.subtotal / 100).toFixed(2)}`, col4 + 5, currentY);
+      
+      currentY += 18;
+      doc.text("Steuer (19%):", col3 + 5, currentY);
+      doc.text(`€ ${(invoice.tax / 100).toFixed(2)}`, col4 + 5, currentY);
+
+      currentY += 25;
+      // Gesamtbetrag mit Hintergrund
+      doc.rect(40, currentY - 5, 520, 25).fill("#e8f5e9");
+      doc.fontSize(11).font("Helvetica-Bold").fillColor("#000000");
+      doc.text("GESAMTBETRAG:", col3 + 5, currentY);
+      doc.text(`€ ${(invoice.total / 100).toFixed(2)}`, col4 + 5, currentY);
+
+      // ===== ZAHLUNGSBEDINGUNGEN & BANKDATEN =====
+      currentY += 50;
+      doc.fontSize(9).font("Helvetica-Bold").fillColor("#000000");
+      doc.text("Zahlungsbedingungen:", 40, currentY);
+      
+      currentY += 15;
+      doc.fontSize(8).font("Helvetica");
+      doc.text("Zahlbar innerhalb von 14 Tagen ab Rechnungsdatum netto.", 40, currentY);
+      
+      currentY += 15;
+      doc.fontSize(9).font("Helvetica-Bold");
+      doc.text("Bankverbindung:", 40, currentY);
+      
+      currentY += 12;
+      doc.fontSize(8).font("Helvetica");
+      doc.text("Kontoinhaber: Jens Jezusek", 40, currentY);
+      currentY += 10;
+      doc.text("IBAN: DE89 5001 0517 0000 0000 00", 40, currentY);
+      currentY += 10;
+      doc.text("BIC: SOLADEST", 40, currentY);
+      currentY += 10;
+      doc.text("Bank: Sparkasse Offenbach", 40, currentY);
+
+      // ===== FOOTER =====
+      doc.fontSize(7).font("Helvetica").fillColor("#666666");
+      doc.text(
+        "J.Company | Garten- und Gebäudeservice | Tel: +49 15510 734263 | E-Mail: kontakt@j-company.de",
+        40,
+        760,
+        { align: "center" }
+      );
+      doc.text(
+        "Vielen Dank für Ihr Vertrauen!",
+        40,
+        770,
+        { align: "center" }
+      );
+
+      // Beende PDF
+      doc.end();
+
+      // Warte bis alle Daten geschrieben sind
+      doc.on("end", () => {
+        const pdfBuffer = Buffer.concat(chunks);
+        console.log(`PDF erfolgreich generiert: ${pdfBuffer.length} bytes`);
+        resolve(pdfBuffer);
+      });
+
+      doc.on("error", (err) => {
+        console.error("PDF Document Error:", err);
+        reject(err);
+      });
+
+    } catch (error) {
+      console.error("PDF Generation Error:", error);
+      reject(error);
     }
-  }
-
-  // Rechnungstitel und Nummer (rechts)
-  doc.fontSize(16).font("Helvetica-Bold").text("RECHNUNG", 350, 40);
-  doc.fontSize(9).font("Helvetica");
-  doc.text(`Rechnungsnummer: ${invoice.invoiceNumber}`, 350, 65);
-  doc.text(`Rechnungsdatum: ${new Date(invoice.invoiceDate).toLocaleDateString("de-DE")}`, 350, 75);
-  doc.text(`Fälligkeitsdatum: ${new Date(invoice.dueDate).toLocaleDateString("de-DE")}`, 350, 85);
-
-  // ===== KUNDENDATEN BEREICH =====
-  doc.fontSize(10).font("Helvetica-Bold").text("Rechnungsempfänger:", 40, 150);
-  doc.fontSize(9).font("Helvetica");
-  doc.text(invoice.customerName, 40, 168);
-  if (invoice.customerPhone) {
-    doc.text(`Tel: ${invoice.customerPhone}`, 40, 180);
-  }
-  doc.text(`${invoice.customerPostalCode} ${invoice.customerCity}`, 40, 192);
-  if (invoice.customerEmail) {
-    doc.text(invoice.customerEmail, 40, 204);
-  }
-
-  // ===== TABELLE MIT POSITIONEN =====
-  const tableTop = 240;
-  const col1 = 40;      // Beschreibung
-  const col2 = 350;     // Menge
-  const col3 = 420;     // Preis
-  const col4 = 520;     // Gesamt
-
-  // Tabellenkopf mit Hintergrund
-  doc.rect(40, tableTop, 520, 20).fill("#f0f0f0");
-  doc.fontSize(9).font("Helvetica-Bold").fillColor("#000000");
-  doc.text("Beschreibung", col1 + 5, tableTop + 5);
-  doc.text("Menge", col2 + 5, tableTop + 5);
-  doc.text("Preis", col3 + 5, tableTop + 5);
-  doc.text("Gesamt", col4 + 5, tableTop + 5);
-
-  // Trennlinie
-  doc.moveTo(40, tableTop + 20).lineTo(560, tableTop + 20).stroke();
-
-  // Positionen
-  doc.fontSize(9).font("Helvetica");
-  let currentY = tableTop + 28;
-  let subtotal = 0;
-
-  if (items && items.length > 0) {
-    for (const item of items) {
-      const description = item.description || "Position";
-      const quantity = item.quantity || 1;
-      const unitPrice = item.unitPrice || 0;
-      const total = quantity * unitPrice;
-      subtotal += total;
-
-      // Text mit Umbruch für lange Beschreibungen
-      doc.text(description, col1 + 5, currentY, { width: 280, height: 30 });
-      doc.text(quantity.toString(), col2 + 5, currentY);
-      doc.text(`€ ${(unitPrice / 100).toFixed(2)}`, col3 + 5, currentY);
-      doc.text(`€ ${(total / 100).toFixed(2)}`, col4 + 5, currentY);
-
-      currentY += 30;
-    }
-  }
-
-  // Trennlinie vor Summen
-  doc.moveTo(40, currentY).lineTo(560, currentY).stroke();
-  currentY += 10;
-
-  // ===== SUMMEN BEREICH =====
-  doc.fontSize(9).font("Helvetica");
-  
-  // Zwischensumme
-  doc.text("Zwischensumme:", col3 + 5, currentY);
-  doc.text(`€ ${(invoice.subtotal / 100).toFixed(2)}`, col4 + 5, currentY);
-  
-  currentY += 18;
-  doc.text("Steuer (19%):", col3 + 5, currentY);
-  doc.text(`€ ${(invoice.tax / 100).toFixed(2)}`, col4 + 5, currentY);
-
-  currentY += 25;
-  // Gesamtbetrag mit Hintergrund
-  doc.rect(40, currentY - 5, 520, 25).fill("#e8f5e9");
-  doc.fontSize(11).font("Helvetica-Bold").fillColor("#000000");
-  doc.text("GESAMTBETRAG:", col3 + 5, currentY);
-  doc.text(`€ ${(invoice.total / 100).toFixed(2)}`, col4 + 5, currentY);
-
-  // ===== ZAHLUNGSBEDINGUNGEN & BANKDATEN =====
-  currentY += 50;
-  doc.fontSize(9).font("Helvetica-Bold").fillColor("#000000");
-  doc.text("Zahlungsbedingungen:", 40, currentY);
-  
-  currentY += 15;
-  doc.fontSize(8).font("Helvetica");
-  doc.text("Zahlbar innerhalb von 14 Tagen ab Rechnungsdatum netto.", 40, currentY);
-  
-  currentY += 15;
-  doc.fontSize(9).font("Helvetica-Bold");
-  doc.text("Bankverbindung:", 40, currentY);
-  
-  currentY += 12;
-  doc.fontSize(8).font("Helvetica");
-  doc.text("Kontoinhaber: Jens Jezusek", 40, currentY);
-  currentY += 10;
-  doc.text("IBAN: DE89 5001 0517 0000 0000 00", 40, currentY);
-  currentY += 10;
-  doc.text("BIC: SOLADEST", 40, currentY);
-  currentY += 10;
-  doc.text("Bank: Sparkasse Offenbach", 40, currentY);
-
-  // ===== FOOTER =====
-  doc.fontSize(7).font("Helvetica").fillColor("#666666");
-  doc.text(
-    "J.Company | Garten- und Gebäudeservice | Tel: +49 15510 734263 | E-Mail: kontakt@j-company.de",
-    40,
-    760,
-    { align: "center" }
-  );
-  doc.text(
-    "Vielen Dank für Ihr Vertrauen!",
-    40,
-    770,
-    { align: "center" }
-  );
-
-  // Beende PDF
-  doc.end();
-
-  // Warte bis alle Daten geschrieben sind
-  return new Promise((resolve, reject) => {
-    doc.on("end", () => {
-      resolve(Buffer.concat(chunks));
-    });
-    doc.on("error", reject);
   });
 }
