@@ -258,3 +258,7 @@
 - [ ] Vercel-Umgebungsvariablen dokumentieren
 - [ ] Deployment-Checklist erstellen
 - [ ] GitHub-Repository aktualisieren
+
+
+## Bugs
+- [x] PDF-Download funktioniert auf Smartphone nicht - Behoben mit Blob statt Data URL

@@ -225,12 +225,22 @@ export function InvoiceEditor({
       const result = await exportPDFQuery.refetch();
       if (!result.data) return;
 
+      // Konvertiere Base64 zu Blob
+      const binaryString = atob(result.data.data);
+      const bytes = new Uint8Array(binaryString.length);
+      for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      const blob = new Blob([bytes], { type: result.data.mimeType });
+      const url = URL.createObjectURL(blob);
+
       const link = document.createElement("a");
-      link.href = `data:${result.data.mimeType};base64,${result.data.data}`;
+      link.href = url;
       link.download = result.data.filename;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Fehler beim PDF-Export:", error);
     }
@@ -247,12 +257,22 @@ export function InvoiceEditor({
         invoiceId: invoice.id,
       });
 
+      // Konvertiere Base64 zu Blob
+      const binaryString = atob(result.data);
+      const bytes = new Uint8Array(binaryString.length);
+      for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      const blob = new Blob([bytes], { type: result.mimeType });
+      const url = URL.createObjectURL(blob);
+
       const link = document.createElement("a");
-      link.href = `data:${result.mimeType};base64,${result.data}`;
+      link.href = url;
       link.download = result.filename;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Fehler beim Word-Export:", error);
     }
