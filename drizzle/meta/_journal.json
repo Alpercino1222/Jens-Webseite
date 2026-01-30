@@ -29,6 +29,13 @@
       "when": 1769741711553,
       "tag": "0003_medical_silver_samurai",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1769744625679,
+      "tag": "0004_greedy_goliath",
+      "breakpoints": true
     }
   ]
 }

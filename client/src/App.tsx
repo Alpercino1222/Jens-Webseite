@@ -11,6 +11,8 @@ import { Dashboard } from "./pages/Dashboard";
 import { RequestDetail } from "./pages/RequestDetail";
 import { TeamManagement } from "./pages/TeamManagement";
 import { AdminTransfer } from "./pages/AdminTransfer";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 
 function Router() {
   return (
@@ -22,6 +24,8 @@ function Router() {
       <Route path={"/dashboard/:id"} component={RequestDetail} />
       <Route path={"/team-management"} component={TeamManagement} />
       <Route path={"/transfer-admin"} component={AdminTransfer} />
+      <Route path={"/login"} component={Login} />
+      <Route path={"/register"} component={Register} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>

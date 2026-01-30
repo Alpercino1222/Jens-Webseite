@@ -33,7 +33,7 @@ export const COMPANY_CONFIG = {
     phone: "+49 15510 734263",
     phoneFormatted: "+49 15510 734263",
     phoneWhatsApp: "4915510734263", // Ohne + und Leerzeichen für WhatsApp-Link
-    email: "", // Geschäftliche E-Mail (optional)
+    email: "info@j-company.de", // Geschäftliche E-Mail für E-Mail-Versand
     whatsappMessage: "Hallo, ich interessiere mich für Ihre Dienstleistungen.",
   },
   
@@ -69,8 +69,14 @@ export const COMPANY_CONFIG = {
 // ==================== DESIGN-KONFIGURATION ====================
 
 export const DESIGN_CONFIG = {
-  // Primärfarbe (Grün)
-  primaryColor: "#16a34a", // green-600
+  // Primärfarbe für UI
+  primaryColor: "#4CAF50",
+  
+  // SMTP-Einstellungen (werden aus Umgebungsvariablen geladen)
+  smtp: {
+    // SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM_EMAIL
+    // sollten als Umgebungsvariablen gesetzt werden
+  }, // green-600
   primaryColorLight: "#22c55e", // green-500
   primaryColorDark: "#15803d", // green-700
   

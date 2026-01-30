@@ -175,3 +175,25 @@
 - [x] E-Mail-Service für externe E-Mails einrichten
 - [x] Einladungs-E-Mail an Mitarbeiter senden
 - [x] Registrierungs-Link in E-Mail enthalten
+
+## SMTP E-Mail Service
+- [x] SMTP-E-Mail-Service implementieren (nodemailer)
+- [x] Umgebungsvariablen für SMTP konfigurieren (Host, Port, User, Pass)
+- [x] E-Mail-Service auf SMTP umstellen (nicht Manus API)
+- [x] siteConfig.ts mit E-Mail-Adresse erweitern
+- [x] SMTP_SETUP.md Dokumentation erstellen
+
+## Vercel Deployment Vorbereitung
+- [ ] GitHub Export vorbereiten
+- [x] Deployment-Anleitung für Vercel erstellen (DEPLOYMENT.md)
+- [x] Umgebungsvariablen-Template dokumentieren
+
+## E-Mail + Passwort Login System
+- [x] Passwort-Hashing mit bcrypt implementieren
+- [x] Datenbankschema um Passwort-Feld erweitern (passwordHash Feld)
+- [x] Login API-Endpunkt erstellen (passwordAuth.login)
+- [x] Register API-Endpunkt erstellen (passwordAuth.register)
+- [x] Login-Seite im Frontend erstellen (/login)
+- [x] Register-Seite im Frontend erstellen (/register)
+- [x] Session-Management mit JWT
+- [x] ADMIN_EMAIL Umgebungsvariable für Admin-Identifikation
