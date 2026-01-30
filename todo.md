@@ -282,6 +282,7 @@
 - [x] PDF-Generierung fehlgeschlagen - Behoben mit direktem Fetch statt Query
 
 - [x] Dialog-Scrolling auf Mobile Geräten behoben (max-h-[90vh] overflow-y-auto)
+- [x] PDF-Download erzwingt jetzt direkten Download statt Browser-Anzeige (GET Endpoint mit Content-Disposition)
 
 
 ## PDF Improvements - Phase 2

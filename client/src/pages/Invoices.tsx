@@ -200,16 +200,14 @@ export function InvoicesPage() {
                       </div>
                     </div>
                     <div className="flex gap-2 mt-4 flex-wrap">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleDownloadPDF(invoice.id, false)}
-                        disabled={downloadingInvoiceId === invoice.id}
-                        className="gap-2"
+                      <a
+                        href={`/api/invoice/pdf?id=${invoice.id}`}
+                        download={`Rechnung_${invoice.id}.pdf`}
+                        className="inline-flex items-center justify-center rounded-md border border-input bg-background px-3 py-2 text-sm font-medium ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 gap-2"
                       >
                         <Download className="w-4 h-4" />
-                        {downloadingInvoiceId === invoice.id ? "Wird geladen..." : "Herunterladen"}
-                      </Button>
+                        Herunterladen
+                      </a>
                       <Button
                         variant="outline"
                         size="sm"
