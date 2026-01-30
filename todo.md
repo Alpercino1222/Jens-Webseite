@@ -283,6 +283,7 @@
 
 - [x] Dialog-Scrolling auf Mobile Geräten behoben (max-h-[90vh] overflow-y-auto)
 - [x] PDF-Download erzwingt jetzt direkten Download statt Browser-Anzeige (GET Endpoint mit Content-Disposition)
+- [x] PDFDocument Import hinzugefügt - echte PDF-Generierung mit PDFKit statt HTML
 
 
 ## PDF Improvements - Phase 2
