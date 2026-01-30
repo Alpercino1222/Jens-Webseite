@@ -7,6 +7,8 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import QuoteRequest from "./pages/QuoteRequest";
 import Impressum from "./pages/Impressum";
 import Datenschutz from "./pages/Datenschutz";
+import { Dashboard } from "./pages/Dashboard";
+import { RequestDetail } from "./pages/RequestDetail";
 
 function Router() {
   return (
@@ -14,6 +16,8 @@ function Router() {
       <Route path={"/"} component={QuoteRequest} />
       <Route path={"/impressum"} component={Impressum} />
       <Route path={"/datenschutz"} component={Datenschutz} />
+      <Route path={"/dashboard"} component={Dashboard} />
+      <Route path={"/dashboard/:id"} component={RequestDetail} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>

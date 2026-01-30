@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, requests, InsertRequest, Request, RequestStatus } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,211 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// ==================== REQUEST QUERIES ====================
+
+export interface CreateRequestData {
+  services: string[];
+  cleaningDetails?: object;
+  gardenDetails?: object;
+  clearanceDetails?: object;
+  postalCode: string;
+  city: string;
+  timeFrame: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone?: string;
+  additionalNotes?: string;
+}
+
+export async function createRequest(data: CreateRequestData): Promise<number | null> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot create request: database not available");
+    return null;
+  }
+
+  try {
+    const result = await db.insert(requests).values({
+      services: JSON.stringify(data.services),
+      cleaningDetails: data.cleaningDetails ? JSON.stringify(data.cleaningDetails) : null,
+      gardenDetails: data.gardenDetails ? JSON.stringify(data.gardenDetails) : null,
+      clearanceDetails: data.clearanceDetails ? JSON.stringify(data.clearanceDetails) : null,
+      postalCode: data.postalCode,
+      city: data.city,
+      timeFrame: data.timeFrame,
+      contactName: data.contactName,
+      contactEmail: data.contactEmail,
+      contactPhone: data.contactPhone || null,
+      additionalNotes: data.additionalNotes || null,
+      status: "neu",
+      statusChangedAt: new Date(),
+    });
+    
+    return result[0].insertId;
+  } catch (error) {
+    console.error("[Database] Failed to create request:", error);
+    throw error;
+  }
+}
+
+export async function getAllRequests(statusFilter?: RequestStatus): Promise<Request[]> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get requests: database not available");
+    return [];
+  }
+
+  try {
+    if (statusFilter) {
+      return await db.select().from(requests)
+        .where(eq(requests.status, statusFilter))
+        .orderBy(desc(requests.createdAt));
+    }
+    return await db.select().from(requests).orderBy(desc(requests.createdAt));
+  } catch (error) {
+    console.error("[Database] Failed to get requests:", error);
+    return [];
+  }
+}
+
+export async function getRequestById(id: number): Promise<Request | null> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get request: database not available");
+    return null;
+  }
+
+  try {
+    const result = await db.select().from(requests).where(eq(requests.id, id)).limit(1);
+    return result.length > 0 ? result[0] : null;
+  } catch (error) {
+    console.error("[Database] Failed to get request:", error);
+    return null;
+  }
+}
+
+export async function updateRequestStatus(
+  id: number, 
+  status: RequestStatus
+): Promise<boolean> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot update request: database not available");
+    return false;
+  }
+
+  try {
+    await db.update(requests)
+      .set({ 
+        status, 
+        statusChangedAt: new Date() 
+      })
+      .where(eq(requests.id, id));
+    return true;
+  } catch (error) {
+    console.error("[Database] Failed to update request status:", error);
+    return false;
+  }
+}
+
+export async function updateRequestNote(
+  id: number, 
+  internalNote: string
+): Promise<boolean> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot update request: database not available");
+    return false;
+  }
+
+  try {
+    await db.update(requests)
+      .set({ internalNote })
+      .where(eq(requests.id, id));
+    return true;
+  } catch (error) {
+    console.error("[Database] Failed to update request note:", error);
+    return false;
+  }
+}
+
+export async function markFollowUpSent(id: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+
+  try {
+    await db.update(requests)
+      .set({ followUpSentAt: new Date() })
+      .where(eq(requests.id, id));
+    return true;
+  } catch (error) {
+    console.error("[Database] Failed to mark follow-up sent:", error);
+    return false;
+  }
+}
+
+export async function markReviewRequestSent(id: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+
+  try {
+    await db.update(requests)
+      .set({ reviewRequestSentAt: new Date() })
+      .where(eq(requests.id, id));
+    return true;
+  } catch (error) {
+    console.error("[Database] Failed to mark review request sent:", error);
+    return false;
+  }
+}
+
+// Get requests that need follow-up (status "angebot_gesendet" for more than 48 hours)
+export async function getRequestsNeedingFollowUp(): Promise<Request[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  try {
+    const fortyEightHoursAgo = new Date(Date.now() - 48 * 60 * 60 * 1000);
+    
+    const result = await db.select().from(requests)
+      .where(
+        sql`${requests.status} = 'angebot_gesendet' 
+            AND ${requests.statusChangedAt} < ${fortyEightHoursAgo}
+            AND ${requests.followUpSentAt} IS NULL`
+      );
+    return result;
+  } catch (error) {
+    console.error("[Database] Failed to get requests needing follow-up:", error);
+    return [];
+  }
+}
+
+// Get request statistics
+export async function getRequestStats(): Promise<Record<RequestStatus, number>> {
+  const db = await getDb();
+  const defaultStats: Record<RequestStatus, number> = {
+    neu: 0,
+    in_bearbeitung: 0,
+    angebot_gesendet: 0,
+    abgelehnt: 0,
+    erledigt: 0,
+  };
+  
+  if (!db) return defaultStats;
+
+  try {
+    const allRequests = await db.select().from(requests);
+    const stats = { ...defaultStats };
+    
+    for (const request of allRequests) {
+      if (request.status in stats) {
+        stats[request.status as RequestStatus]++;
+      }
+    }
+    
+    return stats;
+  } catch (error) {
+    console.error("[Database] Failed to get request stats:", error);
+    return defaultStats;
+  }
+}

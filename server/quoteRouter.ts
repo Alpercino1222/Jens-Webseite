@@ -2,6 +2,8 @@ import { z } from "zod";
 import { publicProcedure, router } from "./_core/trpc";
 import { notifyOwner } from "./_core/notification";
 import { TRPCError } from "@trpc/server";
+import { createRequest } from "./db";
+import { COMPANY_CONFIG } from "../shared/siteConfig";
 
 // Zod Schemas für Validierung
 const serviceTypeSchema = z.enum([
@@ -252,21 +254,77 @@ function formatQuoteEmail(data: z.infer<typeof quoteRequestSchema>): string {
   return lines.join('\n');
 }
 
+// Kurze E-Mail-Benachrichtigung für den Betreiber
+function formatShortNotificationEmail(data: z.infer<typeof quoteRequestSchema>, requestId: number): string {
+  const lines: string[] = [];
+  const timestamp = new Date().toLocaleString('de-DE', {
+    dateStyle: 'full',
+    timeStyle: 'short',
+  });
+
+  lines.push(`Hallo ${COMPANY_CONFIG.owner.name},`);
+  lines.push('');
+  lines.push('Sie haben eine neue Angebotsanfrage erhalten:');
+  lines.push('');
+  lines.push(`👤 Name: ${data.contact.name}`);
+  lines.push(`📧 E-Mail: ${data.contact.email}`);
+  if (data.contact.phone) {
+    lines.push(`📞 Telefon: ${data.contact.phone}`);
+  }
+  lines.push(`📍 Ort: ${data.location.postalCode} ${data.location.city}`);
+  lines.push('');
+  lines.push(`✅ Dienstleistungen: ${data.services.map(s => SERVICE_LABELS[s] || s).join(', ')}`);
+  lines.push('');
+  lines.push(`📅 Eingegangen am: ${timestamp}`);
+  lines.push('');
+  lines.push('───────────────────────────────────────');
+  lines.push('');
+  lines.push(`🔗 Anfrage im Dashboard ansehen: Anfrage #${requestId}`);
+  lines.push('');
+  lines.push('Mit freundlichen Grüßen,');
+  lines.push(`Ihr ${COMPANY_CONFIG.fullName} System`);
+
+  return lines.join('\n');
+}
+
 export const quoteRouter = router({
   submit: publicProcedure
     .input(quoteRequestSchema)
     .mutation(async ({ input }) => {
-      // Formatiere die E-Mail
-      const emailContent = formatQuoteEmail(input);
-      const emailTitle = `Neue Angebotsanfrage über die Webseite – J.Company Garten und Gebäudeservice`;
+      // 1. Speichere Anfrage in der Datenbank
+      let requestId: number | null = null;
+      try {
+        requestId = await createRequest({
+          services: input.services,
+          cleaningDetails: input.cleaningDetails,
+          gardenDetails: input.gardenDetails,
+          clearanceDetails: input.clearanceDetails,
+          postalCode: input.location.postalCode,
+          city: input.location.city,
+          timeFrame: input.location.timeFrame || 'flexibel',
+          contactName: input.contact.name,
+          contactEmail: input.contact.email,
+          contactPhone: input.contact.phone || undefined,
+          additionalNotes: input.contact.additionalNotes || undefined,
+        });
+      } catch (error) {
+        console.error('[QuoteRouter] Failed to save request to database:', error);
+        // Weiter mit E-Mail-Versand auch wenn DB fehlschlägt
+      }
 
-      // Sende Benachrichtigung an den Inhaber
+      // 2. Sende kurze Benachrichtigungs-E-Mail an den Betreiber
+      const emailContent = requestId 
+        ? formatShortNotificationEmail(input, requestId)
+        : formatQuoteEmail(input); // Fallback zur ausführlichen E-Mail wenn keine DB
+      
+      const emailTitle = `Neue Angebotsanfrage: ${input.contact.name} - ${input.services.map(s => SERVICE_LABELS[s] || s).join(', ')}`;
+
       const notificationSent = await notifyOwner({
         title: emailTitle,
         content: emailContent,
       });
 
-      if (!notificationSent) {
+      if (!notificationSent && !requestId) {
         throw new TRPCError({
           code: 'INTERNAL_SERVER_ERROR',
           message: 'Die Anfrage konnte nicht übermittelt werden. Bitte versuchen Sie es später erneut.',
@@ -276,6 +334,7 @@ export const quoteRouter = router({
       return {
         success: true,
         message: 'Ihre Anfrage wurde erfolgreich übermittelt.',
+        requestId: requestId || undefined,
       };
     }),
 });

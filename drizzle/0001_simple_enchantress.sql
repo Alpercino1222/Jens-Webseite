@@ -1,0 +1,22 @@
+CREATE TABLE `requests` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`services` text NOT NULL,
+	`cleaningDetails` text,
+	`gardenDetails` text,
+	`clearanceDetails` text,
+	`postalCode` varchar(10) NOT NULL,
+	`city` varchar(100) NOT NULL,
+	`timeFrame` varchar(50) NOT NULL,
+	`contactName` varchar(200) NOT NULL,
+	`contactEmail` varchar(320) NOT NULL,
+	`contactPhone` varchar(50),
+	`additionalNotes` text,
+	`status` enum('neu','in_bearbeitung','angebot_gesendet','abgelehnt','erledigt') NOT NULL DEFAULT 'neu',
+	`internalNote` text,
+	`statusChangedAt` timestamp NOT NULL DEFAULT (now()),
+	`followUpSentAt` timestamp,
+	`reviewRequestSentAt` timestamp,
+	`createdAt` timestamp NOT NULL DEFAULT (now()),
+	`updatedAt` timestamp NOT NULL DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,
+	CONSTRAINT `requests_id` PRIMARY KEY(`id`)
+);

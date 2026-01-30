@@ -7,7 +7,13 @@ vi.mock("./_core/notification", () => ({
   notifyOwner: vi.fn().mockResolvedValue(true),
 }));
 
+// Mock the database module
+vi.mock("./db", () => ({
+  createRequest: vi.fn().mockResolvedValue(1),
+}));
+
 import { notifyOwner } from "./_core/notification";
+import { createRequest } from "./db";
 
 function createContext(): TrpcContext {
   return {
@@ -54,10 +60,9 @@ describe("quote.submit", () => {
 
     const result = await caller.quote.submit(validQuoteData);
 
-    expect(result).toEqual({
-      success: true,
-      message: "Ihre Anfrage wurde erfolgreich übermittelt.",
-    });
+    expect(result.success).toBe(true);
+    expect(result.message).toBe("Ihre Anfrage wurde erfolgreich übermittelt.");
+    // requestId wird jetzt auch zurückgegeben wenn DB-Speicherung erfolgreich
     expect(notifyOwner).toHaveBeenCalledTimes(1);
     expect(notifyOwner).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -144,15 +149,30 @@ describe("quote.submit", () => {
     await expect(caller.quote.submit(invalidData)).rejects.toThrow();
   });
 
-  it("should handle notification failure gracefully", async () => {
+  it("should handle notification failure gracefully when DB also fails", async () => {
+    // Mock beide Fehler: DB und Notification
+    vi.mocked(notifyOwner).mockResolvedValueOnce(false);
+    const { createRequest } = await import("./db");
+    vi.mocked(createRequest).mockRejectedValueOnce(new Error("DB Error"));
+
+    const ctx = createContext();
+    const caller = appRouter.createCaller(ctx);
+
+    // Wenn DB fehlschlägt UND Notification fehlschlägt, sollte ein Fehler geworfen werden
+    await expect(caller.quote.submit(validQuoteData)).rejects.toThrow(
+      "Die Anfrage konnte nicht übermittelt werden"
+    );
+  });
+
+  it("should succeed even if notification fails but DB works", async () => {
     vi.mocked(notifyOwner).mockResolvedValueOnce(false);
 
     const ctx = createContext();
     const caller = appRouter.createCaller(ctx);
 
-    await expect(caller.quote.submit(validQuoteData)).rejects.toThrow(
-      "Die Anfrage konnte nicht übermittelt werden"
-    );
+    // Wenn DB funktioniert aber Notification fehlschlägt, sollte es trotzdem erfolgreich sein
+    const result = await caller.quote.submit(validQuoteData);
+    expect(result.success).toBe(true);
   });
 
   it("should include contact details in notification", async () => {

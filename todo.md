@@ -92,3 +92,41 @@
 - [x] Neues Bild im Hero-Bereich einsetzen (mit Logo und Jens)
 - [x] Jens Jezusek Badge entfernen
 - [x] J.Company Text entfernen (bereits im neuen Bild vorhanden)
+
+## Datenhaltung Erweiterung
+- [x] Neue Datenbank-Tabelle `requests` erstellen
+- [x] Alle Formularfelder in Tabelle übernehmen
+- [x] Feld `status` mit Standardwert "Neu" hinzufügen
+- [x] Feld `interne_notiz` hinzufügen
+- [x] Bestehende E-Mail-Benachrichtigung beibehalten
+
+## Betreiber Dashboard
+- [x] Neue Seite /dashboard erstellen
+- [x] Einfacher Login für Betreiber
+- [x] Übersicht aller Anfragen als Liste/Karten
+- [x] Anzeige: Status, Name, Dienstleistung, Ort, Datum
+- [x] Filter nach Status
+- [x] Sortierung nach Datum (neueste zuerst)
+
+## Anfrage Detail-Ansicht
+- [x] Detailseite für einzelne Anfrage
+- [x] Anzeige aller Formular-Antworten inkl. Fotos
+- [x] Bearbeitbares Feld für interne Notizen
+- [x] Status per Klick änderbar (Neu, In Bearbeitung, Angebot gesendet, Abgelehnt, Erledigt)
+
+## E-Mail-Logik erweitern
+- [x] Kurze Benachrichtigungs-E-Mail an Betreiber
+- [x] Inhalt: Name, Dienstleistung, Link zur Anfrage
+- [x] Keine langen Daten mehr in E-Mail
+
+## Automatisches Follow-up
+- [x] Timer bei Status "Angebot gesendet"
+- [x] Nach 48h ohne Statuswechsel: Follow-up an Kunden
+- [x] Bei Status "Erledigt": Bewertungsanfrage senden
+
+## Template-Konfiguration
+- [x] Zentrale Konfigurationsdatei erstellen
+- [x] Firmenname, Logo, Primärfarbe konfigurierbar
+- [x] Einsatzgebiet, Kontakt-E-Mail, WhatsApp-Link
+- [x] Dienstleistungen und Fragen pro Dienstleistung
+- [x] Alle Texte aus Konfiguration laden

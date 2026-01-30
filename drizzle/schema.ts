@@ -25,4 +25,64 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+// Request Status Enum
+export const requestStatusEnum = mysqlEnum("status", [
+  "neu",
+  "in_bearbeitung",
+  "angebot_gesendet",
+  "abgelehnt",
+  "erledigt"
+]);
+
+// Angebotsanfragen Tabelle
+export const requests = mysqlTable("requests", {
+  id: int("id").autoincrement().primaryKey(),
+  
+  // Dienstleistungen (als JSON gespeichert)
+  services: text("services").notNull(), // JSON array of ServiceType
+  
+  // Gebäudereinigung Details (optional, als JSON)
+  cleaningDetails: text("cleaningDetails"), // JSON
+  
+  // Garten Details (optional, als JSON)
+  gardenDetails: text("gardenDetails"), // JSON
+  
+  // Entrümpelung Details (optional, als JSON)
+  clearanceDetails: text("clearanceDetails"), // JSON
+  
+  // Standort
+  postalCode: varchar("postalCode", { length: 10 }).notNull(),
+  city: varchar("city", { length: 100 }).notNull(),
+  timeFrame: varchar("timeFrame", { length: 50 }).notNull(),
+  
+  // Kontaktdaten
+  contactName: varchar("contactName", { length: 200 }).notNull(),
+  contactEmail: varchar("contactEmail", { length: 320 }).notNull(),
+  contactPhone: varchar("contactPhone", { length: 50 }),
+  additionalNotes: text("additionalNotes"),
+  
+  // Status und interne Verwaltung
+  status: requestStatusEnum.default("neu").notNull(),
+  internalNote: text("internalNote"),
+  
+  // Follow-up Tracking
+  statusChangedAt: timestamp("statusChangedAt").defaultNow().notNull(),
+  followUpSentAt: timestamp("followUpSentAt"),
+  reviewRequestSentAt: timestamp("reviewRequestSentAt"),
+  
+  // Timestamps
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Request = typeof requests.$inferSelect;
+export type InsertRequest = typeof requests.$inferInsert;
+export type RequestStatus = "neu" | "in_bearbeitung" | "angebot_gesendet" | "abgelehnt" | "erledigt";
+
+export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
+  neu: "Neu",
+  in_bearbeitung: "In Bearbeitung",
+  angebot_gesendet: "Angebot gesendet",
+  abgelehnt: "Abgelehnt",
+  erledigt: "Erledigt",
+};
