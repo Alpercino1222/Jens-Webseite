@@ -202,3 +202,16 @@
 - [ ] Projekt zu GitHub exportieren
 - [ ] Repository-Name festlegen
 - [ ] Mit Vercel verbinden
+
+## Rechnungserstellungs-Feature
+- [x] Datenbank-Schema für Rechnungen erweitern
+- [x] Backend-API für Rechnungserstellung (invoiceRouter)
+- [x] Invoice-Editor im Dashboard (InvoiceEditor.tsx)
+- [x] PDF-Export implementieren (generateInvoicePDF)
+- [x] Word-Export implementieren (generateInvoiceWord)
+- [x] Auto-Befüllung aus Kundendaten
+- [x] Rechnungsnummer-Generator
+- [x] Speicherung von Rechnungen in DB
+- [x] Tests für Invoice-Feature (46 Tests bestanden)
+- [ ] Invoice-Seite in Dashboard integrieren
+- [ ] Design-Anpassung (Word-Template von Kunde)

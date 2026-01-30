@@ -96,3 +96,38 @@ export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
   abgelehnt: "Abgelehnt",
   erledigt: "Erledigt",
 };
+
+// Rechnungen Tabelle
+export const invoices = mysqlTable("invoices", {
+  id: int("id").autoincrement().primaryKey(),
+  requestId: int("requestId").notNull(),
+  invoiceNumber: varchar("invoiceNumber", { length: 50 }).notNull().unique(),
+  invoiceDate: timestamp("invoiceDate").defaultNow().notNull(),
+  dueDate: timestamp("dueDate").notNull(),
+  customerName: varchar("customerName", { length: 200 }).notNull(),
+  customerEmail: varchar("customerEmail", { length: 320 }).notNull(),
+  customerPhone: varchar("customerPhone", { length: 50 }),
+  customerPostalCode: varchar("customerPostalCode", { length: 10 }).notNull(),
+  customerCity: varchar("customerCity", { length: 100 }).notNull(),
+  lineItems: text("lineItems").notNull(),
+  subtotal: int("subtotal").notNull(),
+  tax: int("tax").notNull(),
+  total: int("total").notNull(),
+  notes: text("notes"),
+  paymentTerms: varchar("paymentTerms", { length: 255 }),
+  status: mysqlEnum("invoiceStatus", ["draft", "sent", "paid", "cancelled"]).default("draft").notNull(),
+  createdBy: int("createdBy").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Invoice = typeof invoices.$inferSelect;
+export type InsertInvoice = typeof invoices.$inferInsert;
+export type InvoiceStatus = "draft" | "sent" | "paid" | "cancelled";
+
+export const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = {
+  draft: "Entwurf",
+  sent: "Versendet",
+  paid: "Bezahlt",
+  cancelled: "Storniert",
+};
