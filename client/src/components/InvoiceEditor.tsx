@@ -80,9 +80,9 @@ export function InvoiceEditor({
   const generateNumber = trpc.invoice.generateNumber.useQuery();
   const createInvoice = trpc.invoice.create.useMutation();
   const requestQuery = trpc.dashboard.getRequests.useQuery();
-  const exportPDF = trpc.invoiceExport.exportPDF.useQuery(
+  const exportPDFQuery = trpc.invoiceExport.exportPDF.useQuery(
     { invoiceId: invoice.id || 0 },
-    { enabled: !!invoice.id }
+    { enabled: false }
   );
   const exportWord = trpc.invoiceExport.exportWord.useMutation();
 
@@ -215,15 +215,25 @@ export function InvoiceEditor({
     }
   };
 
-  const handleExportPDF = () => {
-    if (!exportPDF.data) return;
+  const handleExportPDF = async () => {
+    try {
+      if (!invoice.id) {
+        console.error("Rechnung muss zuerst gespeichert werden");
+        return;
+      }
 
-    const link = document.createElement("a");
-    link.href = `data:${exportPDF.data.mimeType};base64,${exportPDF.data.data}`;
-    link.download = exportPDF.data.filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+      const result = await exportPDFQuery.refetch();
+      if (!result.data) return;
+
+      const link = document.createElement("a");
+      link.href = `data:${result.data.mimeType};base64,${result.data.data}`;
+      link.download = result.data.filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (error) {
+      console.error("Fehler beim PDF-Export:", error);
+    }
   };
 
   const handleExportWord = async () => {
@@ -441,11 +451,19 @@ export function InvoiceEditor({
         </Button>
         {invoice.id && (
           <>
-            <Button onClick={handleExportPDF} variant="outline">
-              PDF herunterladen
+            <Button 
+              onClick={handleExportPDF} 
+              variant="outline"
+              disabled={exportPDFQuery.isLoading}
+            >
+              {exportPDFQuery.isLoading ? "Wird generiert..." : "PDF herunterladen"}
             </Button>
-            <Button onClick={handleExportWord} variant="outline">
-              Word herunterladen
+            <Button 
+              onClick={handleExportWord} 
+              variant="outline"
+              disabled={exportWord.isPending}
+            >
+              {exportWord.isPending ? "Wird generiert..." : "Word herunterladen"}
             </Button>
           </>
         )}
