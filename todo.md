@@ -270,3 +270,9 @@
 - [ ] "Neue Anfrage"-Button im Dashboard
 - [ ] Validierung der Eingabefelder
 - [ ] Services-Auswahl im Modal
+
+
+## Rechnungs-Versand UI
+- [x] Status-Buttons im InvoiceArchive (Versenden, Bezahlt, Erinnerung)
+- [x] Versend-Bestätigung mit Toast-Meldung
+- [x] Status-Update nach Versand

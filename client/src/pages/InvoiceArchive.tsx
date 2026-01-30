@@ -7,7 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { trpc } from "@/lib/trpc";
 import { format } from "date-fns";
 import { de } from "date-fns/locale";
-import { Search, Download, Eye, Trash2 } from "lucide-react";
+import { Search, Download, Send, Check } from "lucide-react";
+import { toast } from "sonner";
 
 type SortField = "invoiceNumber" | "invoiceDate" | "total" | "status";
 type SortOrder = "asc" | "desc";
@@ -17,10 +18,15 @@ export function InvoiceArchivePage() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [sortField, setSortField] = useState<SortField>("invoiceDate");
   const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
+  const [actioningInvoiceId, setActioningInvoiceId] = useState<number | null>(null);
 
   // Hole alle Anfragen mit Rechnungen
   const requestsQuery = trpc.dashboard.getRequests.useQuery();
   const requests = requestsQuery.data || [];
+
+  // Mutations für Status-Updates
+  const sendInvoiceMutation = trpc.invoiceSend.sendInvoice.useMutation();
+  const markAsPaidMutation = trpc.invoiceSend.markAsPaid.useMutation();
 
   // Sammle alle Rechnungen aus allen Anfragen
   const allInvoices = useMemo(() => {
@@ -89,6 +95,34 @@ export function InvoiceArchivePage() {
     } else {
       setSortField(field);
       setSortOrder("desc");
+    }
+  };
+
+  const handleSendInvoice = async (invoiceId: number) => {
+    try {
+      setActioningInvoiceId(invoiceId);
+      await sendInvoiceMutation.mutateAsync({ invoiceId });
+      toast.success("Rechnung versendet");
+      requestsQuery.refetch();
+    } catch (error) {
+      toast.error("Fehler beim Versenden");
+      console.error(error);
+    } finally {
+      setActioningInvoiceId(null);
+    }
+  };
+
+  const handleMarkAsPaid = async (invoiceId: number) => {
+    try {
+      setActioningInvoiceId(invoiceId);
+      await markAsPaidMutation.mutateAsync({ invoiceId });
+      toast.success("Rechnung als bezahlt markiert");
+      requestsQuery.refetch();
+    } catch (error) {
+      toast.error("Fehler beim Aktualisieren");
+      console.error(error);
+    } finally {
+      setActioningInvoiceId(null);
     }
   };
 
@@ -220,15 +254,31 @@ export function InvoiceArchivePage() {
                         </Badge>
                       </td>
                       <td className="py-3 px-4">
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="gap-1"
-                            title="Anzeigen"
-                          >
-                            <Eye className="w-4 h-4" />
-                          </Button>
+                        <div className="flex justify-end gap-2 flex-wrap">
+                          {invoice.status === "draft" && (
+                            <Button
+                              size="sm"
+                              className="gap-1 bg-blue-600 hover:bg-blue-700"
+                              onClick={() => handleSendInvoice(invoice.id)}
+                              disabled={actioningInvoiceId === invoice.id}
+                              title="Rechnung versenden"
+                            >
+                              <Send className="w-4 h-4" />
+                              Versenden
+                            </Button>
+                          )}
+                          {invoice.status === "sent" && (
+                            <Button
+                              size="sm"
+                              className="gap-1 bg-green-600 hover:bg-green-700"
+                              onClick={() => handleMarkAsPaid(invoice.id)}
+                              disabled={actioningInvoiceId === invoice.id}
+                              title="Als bezahlt markieren"
+                            >
+                              <Check className="w-4 h-4" />
+                              Bezahlt
+                            </Button>
+                          )}
                           <Button
                             size="sm"
                             variant="ghost"
@@ -236,14 +286,6 @@ export function InvoiceArchivePage() {
                             title="PDF herunterladen"
                           >
                             <Download className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="gap-1 text-red-600 hover:text-red-700"
-                            title="Löschen"
-                          >
-                            <Trash2 className="w-4 h-4" />
                           </Button>
                         </div>
                       </td>
