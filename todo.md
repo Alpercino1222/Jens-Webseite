@@ -215,3 +215,8 @@
 - [x] Tests für Invoice-Feature (46 Tests bestanden)
 - [ ] Invoice-Seite in Dashboard integrieren
 - [ ] Design-Anpassung (Word-Template von Kunde)
+
+## Dashboard Integration
+- [x] Invoice-Seite im Dashboard erstellen (Invoices.tsx)
+- [x] Rechnungs-Archiv mit Übersicht implementieren (InvoiceArchive.tsx)
+- [x] Dashboard-Navigation aktualisieren

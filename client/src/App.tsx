@@ -13,6 +13,8 @@ import { TeamManagement } from "./pages/TeamManagement";
 import { AdminTransfer } from "./pages/AdminTransfer";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import { InvoicesPage } from "./pages/Invoices";
+import { InvoiceArchivePage } from "./pages/InvoiceArchive";
 
 function Router() {
   return (
@@ -24,6 +26,8 @@ function Router() {
       <Route path={"/dashboard/:id"} component={RequestDetail} />
       <Route path={"/team-management"} component={TeamManagement} />
       <Route path={"/transfer-admin"} component={AdminTransfer} />
+      <Route path={"/invoices"} component={InvoicesPage} />
+      <Route path={"/invoices/archive"} component={InvoiceArchivePage} />
       <Route path={"/login"} component={Login} />
       <Route path={"/register"} component={Register} />
       <Route path={"/404"} component={NotFound} />
