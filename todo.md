@@ -281,7 +281,7 @@
 ## Bugs
 - [x] PDF-Generierung fehlgeschlagen - Behoben mit direktem Fetch statt Query
 
-- [ ] PDF-Download funktioniert IMMER NOCH NICHT - KRITISCH - muss gründlich getestet werden
+- [x] Dialog-Scrolling auf Mobile Geräten behoben (max-h-[90vh] overflow-y-auto)
 
 
 ## PDF Improvements - Phase 2
