@@ -44,6 +44,13 @@ export function registerOAuthRoutes(app: Express) {
       const cookieOptions = getSessionCookieOptions(req);
       res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: ONE_YEAR_MS });
 
+      // Prüfe ob Transfer-Token in Cookies vorhanden ist
+      const transferToken = req.cookies["adminTransferToken"];
+      if (transferToken && userResult?.role === "admin") {
+        // Transfer-Token wird ignoriert, da Benutzer bereits Admin ist
+        res.clearCookie("adminTransferToken");
+      }
+      
       // Redirect to dashboard if user is admin, otherwise to home
       const redirectUrl = userResult?.role === "admin" ? "/dashboard" : "/";
       res.redirect(302, redirectUrl);

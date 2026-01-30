@@ -165,3 +165,13 @@
 - [x] Admin-Transfer-Link generieren
 - [x] Transfer-Link akzeptieren (macht Benutzer zum Admin)
 - [x] Alte Admin-Rolle entfernen nach Transfer
+
+## Transfer-Link Verbesserung
+- [x] Transfer-Link Ablauf: Link klicken → Login → Admin werden
+- [x] Speichere Transfer-Token in Session nach Login
+- [x] Automatische Admin-Übergabe nach Login
+
+## E-Mail-Service Implementierung
+- [x] E-Mail-Service für externe E-Mails einrichten
+- [x] Einladungs-E-Mail an Mitarbeiter senden
+- [x] Registrierungs-Link in E-Mail enthalten

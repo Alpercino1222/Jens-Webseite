@@ -6,6 +6,7 @@ import { eq, and } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import crypto from "crypto";
 import { notifyOwner } from "./_core/notification";
+import { sendInvitationEmail } from "./emailService";
 
 // Admin-only Procedure
 const adminProcedure = protectedProcedure.use(async ({ ctx, next }: any) => {
@@ -79,6 +80,8 @@ export const teamRouter = router({
 
       // Sende Einladungs-E-Mail
       const invitationLink = `${process.env.VITE_FRONTEND_URL || "http://localhost:3000"}/accept-invitation?token=${invitationToken}`;
+      
+      await sendInvitationEmail(input.email, invitationLink, input.role);
       
       await notifyOwner({
         title: "Mitarbeiter eingeladen",

@@ -8,6 +8,86 @@ import {
 import { COMPANY_CONFIG, TEXTS } from "../shared/siteConfig";
 import { RequestStatus } from "../drizzle/schema";
 
+/**
+ * Sende E-Mail über Manus Built-in API
+ */
+export async function sendEmail(to: string, subject: string, htmlContent: string): Promise<boolean> {
+  try {
+    const response = await fetch(`${process.env.BUILT_IN_FORGE_API_URL}/email/send`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${process.env.BUILT_IN_FORGE_API_KEY}`,
+      },
+      body: JSON.stringify({
+        to,
+        subject,
+        html: htmlContent,
+        from: `${COMPANY_CONFIG.name} <noreply@manus.im>`,
+      }),
+    });
+
+    if (!response.ok) {
+      console.error(`[Email] Failed to send email to ${to}:`, response.statusText);
+      return false;
+    }
+
+    console.log(`[Email] Successfully sent to ${to}`);
+    return true;
+  } catch (error) {
+    console.error(`[Email] Error sending email to ${to}:`, error);
+    return false;
+  }
+}
+
+/**
+ * Sende Mitarbeiter-Einladungs-E-Mail
+ */
+export async function sendInvitationEmail(
+  email: string,
+  invitationLink: string,
+  role: "editor" | "viewer"
+): Promise<boolean> {
+  const roleLabel = role === "editor" ? "Editor" : "Viewer";
+  const roleDescription =
+    role === "editor"
+      ? "Sie können Anfragen bearbeiten und den Status ändern"
+      : "Sie können Anfragen nur ansehen";
+
+  const htmlContent = `
+    <html>
+      <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+        <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+          <h2 style="color: #4CAF50;">Willkommen bei ${COMPANY_CONFIG.name}!</h2>
+          
+          <p>Sie wurden eingeladen, als <strong>${roleLabel}</strong> beizutreten.</p>
+          
+          <p><strong>Ihre Rolle:</strong></p>
+          <p>${roleDescription}</p>
+          
+          <p style="margin-top: 30px;">
+            <a href="${invitationLink}" style="background-color: #4CAF50; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block;">
+              Einladung akzeptieren
+            </a>
+          </p>
+          
+          <p style="margin-top: 30px; font-size: 12px; color: #999;">
+            Dieser Link ist 7 Tage gültig. Falls Sie diese Einladung nicht erwartet haben, ignorieren Sie diese E-Mail.
+          </p>
+          
+          <hr style="border: none; border-top: 1px solid #eee; margin-top: 40px;">
+          <p style="font-size: 12px; color: #999;">
+            ${COMPANY_CONFIG.name}<br>
+            ${COMPANY_CONFIG.contact.email || COMPANY_CONFIG.contact.phone}
+          </p>
+        </div>
+      </body>
+    </html>
+  `;
+
+  return sendEmail(email, `Einladung: ${COMPANY_CONFIG.name}`, htmlContent);
+}
+
 // Label-Mappings
 const SERVICE_LABELS: Record<string, string> = {
   gebaeudereinigung: 'Gebäudereinigung',
