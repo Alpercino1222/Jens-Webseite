@@ -133,9 +133,9 @@ export async function generateInvoicePDF(invoiceId: number): Promise<Buffer> {
 
           // Text mit Umbruch für lange Beschreibungen
           doc.text(description, col1 + 5, currentY, { width: 280, height: 30 });
-          doc.text(quantity.toString(), col2 + 5, currentY);
-          doc.text(`€ ${(unitPrice / 100).toFixed(2)}`, col3 + 5, currentY);
-          doc.text(`€ ${(total / 100).toFixed(2)}`, col4 + 5, currentY);
+          doc.text(quantity.toString(), col2 + 5, currentY, { align: "center" });
+          doc.text(`€ ${(unitPrice / 100).toFixed(2)}`, col3 - 40, currentY, { align: "right" });
+          doc.text(`€ ${(total / 100).toFixed(2)}`, col4 - 80, currentY, { align: "right" });
 
           currentY += 30;
         }
@@ -149,19 +149,19 @@ export async function generateInvoicePDF(invoiceId: number): Promise<Buffer> {
       doc.fontSize(9).font("Helvetica");
       
       // Zwischensumme
-      doc.text("Zwischensumme:", col3 + 5, currentY);
-      doc.text(`€ ${(invoice.subtotal / 100).toFixed(2)}`, col4 + 5, currentY);
+      doc.text("Zwischensumme:", col1 + 5, currentY);
+      doc.text(`€ ${(invoice.subtotal / 100).toFixed(2)}`, col4 - 80, currentY, { align: "right" });
       
       currentY += 18;
-      doc.text("Steuer (19%):", col3 + 5, currentY);
-      doc.text(`€ ${(invoice.tax / 100).toFixed(2)}`, col4 + 5, currentY);
+      doc.text("Steuer (19%):", col1 + 5, currentY);
+      doc.text(`€ ${(invoice.tax / 100).toFixed(2)}`, col4 - 80, currentY, { align: "right" });
 
       currentY += 25;
       // Gesamtbetrag mit Hintergrund
       doc.rect(40, currentY - 5, 520, 25).fill("#e8f5e9");
       doc.fontSize(11).font("Helvetica-Bold").fillColor("#000000");
-      doc.text("GESAMTBETRAG:", col3 + 5, currentY);
-      doc.text(`€ ${(invoice.total / 100).toFixed(2)}`, col4 + 5, currentY);
+      doc.text("GESAMTBETRAG:", col1 + 5, currentY);
+      doc.text(`€ ${(invoice.total / 100).toFixed(2)}`, col4 - 80, currentY, { align: "right" });
 
       // ===== ZAHLUNGSBEDINGUNGEN & BANKDATEN =====
       currentY += 50;
@@ -191,13 +191,13 @@ export async function generateInvoicePDF(invoiceId: number): Promise<Buffer> {
       doc.text(
         "J.Company | Garten- und Gebäudeservice | Tel: +49 15510 734263 | E-Mail: kontakt@j-company.de",
         40,
-        760,
+        750,
         { align: "center" }
       );
       doc.text(
         "Vielen Dank für Ihr Vertrauen!",
         40,
-        770,
+        760,
         { align: "center" }
       );
 

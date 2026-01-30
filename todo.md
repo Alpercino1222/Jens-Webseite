@@ -298,4 +298,5 @@
 - [x] Download-Fix für bestehende Rechnungen (direkter Download statt Browser öffnen)
 - [x] iOS/Safari PDF-Download: Speicher-Hinweis Dialog für iPhone/iPad Nutzer
 - [x] Logo-Pfad robuster gemacht (mehrere Pfade werden geprüft)
-- [ ] Icon-Farben im Angebotsformular: Garten-Services grün, Gebäude-Services blau
+- [x] Icon-Farben im Angebotsformular: Garten-Services grün, Gebäude-Services blau
+- [x] BUG: Rechnungs-Formatierung - Gesamtbetrag Spalte leer, fehlende €-Symbole, Zeilenumbruch
