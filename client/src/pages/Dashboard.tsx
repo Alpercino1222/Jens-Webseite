@@ -27,6 +27,7 @@ import {
   LogIn,
   LayoutDashboard,
   LogOut,
+  Users,
 } from "lucide-react";
 import { COMPANY_CONFIG, DESIGN_CONFIG } from "../../../shared/siteConfig";
 
@@ -158,6 +159,11 @@ export function Dashboard() {
               <span className="text-sm text-muted-foreground hidden sm:block">
                 {user.name || user.email}
               </span>
+              <Link href="/team-management">
+                <Button variant="outline" size="sm">
+                  <Users className="w-4 h-4" />
+                </Button>
+              </Link>
               <Button variant="outline" size="sm" onClick={() => refetch()}>
                 <RefreshCw className="w-4 h-4" />
               </Button>

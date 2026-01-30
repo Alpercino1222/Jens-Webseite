@@ -4,6 +4,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 import { quoteRouter } from "./quoteRouter";
 import { dashboardRouter } from "./dashboardRouter";
+import { teamRouter } from "./teamRouter";
 
 export const appRouter = router({
   system: systemRouter,
@@ -19,6 +20,7 @@ export const appRouter = router({
   }),
   quote: quoteRouter,
   dashboard: dashboardRouter,
+  team: teamRouter,
 });
 
 export type AppRouter = typeof appRouter;

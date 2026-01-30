@@ -153,4 +153,15 @@
 
 ## Logout & Admin-Transfer
 - [x] Logout-Button im Dashboard hinzufügen
-- [ ] Admin-Transfer-Link für Kundenübergabe erstellen
+- [x] Admin-Transfer-Link für Kundenübergabe erstellen
+
+## Mitarbeiter-Einladungs-System
+- [x] Backend-API für Mitarbeiter-Einladung erstellen
+- [x] Mitarbeiter-Verwaltungs-Seite im Dashboard
+- [x] E-Mail-Einladung mit Registrierungs-Link
+- [x] Rollen-System (Admin, Editor, Viewer)
+
+## Admin-Transfer-Link
+- [x] Admin-Transfer-Link generieren
+- [x] Transfer-Link akzeptieren (macht Benutzer zum Admin)
+- [x] Alte Admin-Rolle entfernen nach Transfer

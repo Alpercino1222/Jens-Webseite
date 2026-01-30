@@ -9,6 +9,8 @@ import Impressum from "./pages/Impressum";
 import Datenschutz from "./pages/Datenschutz";
 import { Dashboard } from "./pages/Dashboard";
 import { RequestDetail } from "./pages/RequestDetail";
+import { TeamManagement } from "./pages/TeamManagement";
+import { AdminTransfer } from "./pages/AdminTransfer";
 
 function Router() {
   return (
@@ -18,6 +20,8 @@ function Router() {
       <Route path={"/datenschutz"} component={Datenschutz} />
       <Route path={"/dashboard"} component={Dashboard} />
       <Route path={"/dashboard/:id"} component={RequestDetail} />
+      <Route path={"/team-management"} component={TeamManagement} />
+      <Route path={"/transfer-admin"} component={AdminTransfer} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>
