@@ -72,12 +72,12 @@ export function GardenDetailsForm({ details, onChange, serviceType }: GardenDeta
           <RadioGroup
             value={details.objectType}
             onValueChange={(value) => onChange({ ...details, objectType: value as GardenObjectType })}
-            className="flex gap-6"
+            className="flex flex-col sm:flex-row gap-3 sm:gap-6"
           >
             {objectTypes.map((type) => (
               <div key={type} className="flex items-center space-x-2">
                 <RadioGroupItem value={type} id={`garden-object-${serviceType}-${type}`} />
-                <Label htmlFor={`garden-object-${serviceType}-${type}`} className="cursor-pointer">
+                <Label htmlFor={`garden-object-${serviceType}-${type}`} className="cursor-pointer text-sm sm:text-base">
                   {GARDEN_OBJECT_TYPE_LABELS[type]}
                 </Label>
               </div>
@@ -91,12 +91,12 @@ export function GardenDetailsForm({ details, onChange, serviceType }: GardenDeta
           <RadioGroup
             value={details.gardenSize}
             onValueChange={(value) => onChange({ ...details, gardenSize: value as GardenSize })}
-            className="grid grid-cols-2 gap-3"
+            className="grid grid-cols-1 sm:grid-cols-2 gap-3"
           >
             {gardenSizes.map((size) => (
               <div key={size} className="flex items-center space-x-2">
                 <RadioGroupItem value={size} id={`garden-size-${serviceType}-${size}`} />
-                <Label htmlFor={`garden-size-${serviceType}-${size}`} className="cursor-pointer">
+                <Label htmlFor={`garden-size-${serviceType}-${size}`} className="cursor-pointer text-sm sm:text-base break-words">
                   {GARDEN_SIZE_LABELS[size]}
                 </Label>
               </div>
@@ -107,15 +107,16 @@ export function GardenDetailsForm({ details, onChange, serviceType }: GardenDeta
         {/* Gewünschte Leistungen */}
         <div className="space-y-3">
           <Label className="text-base font-medium">Gewünschte Leistungen (Mehrfachauswahl möglich)</Label>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {availableServices.map((service) => (
-              <div key={service} className="flex items-center space-x-2">
+              <div key={service} className="flex items-start space-x-2">
                 <Checkbox
                   id={`garden-service-${serviceType}-${service}`}
                   checked={details.services.includes(service)}
                   onCheckedChange={() => handleServiceToggle(service)}
+                  className="mt-1 flex-shrink-0"
                 />
-                <Label htmlFor={`garden-service-${serviceType}-${service}`} className="cursor-pointer">
+                <Label htmlFor={`garden-service-${serviceType}-${service}`} className="cursor-pointer text-sm sm:text-base break-words">
                   {GARDEN_SERVICE_LABELS[service]}
                 </Label>
               </div>
@@ -129,12 +130,12 @@ export function GardenDetailsForm({ details, onChange, serviceType }: GardenDeta
           <RadioGroup
             value={details.frequency}
             onValueChange={(value) => onChange({ ...details, frequency: value as Frequency })}
-            className="flex gap-6"
+            className="flex flex-col sm:flex-row gap-3 sm:gap-6"
           >
             {frequencies.map((freq) => (
               <div key={freq} className="flex items-center space-x-2">
                 <RadioGroupItem value={freq} id={`garden-freq-${serviceType}-${freq}`} />
-                <Label htmlFor={`garden-freq-${serviceType}-${freq}`} className="cursor-pointer">
+                <Label htmlFor={`garden-freq-${serviceType}-${freq}`} className="cursor-pointer text-sm sm:text-base">
                   {FREQUENCY_LABELS[freq]}
                 </Label>
               </div>

@@ -6,8 +6,12 @@ import {
   getInvoiceWithDetails,
   updateInvoice,
   getInvoicesByRequestId,
+  deleteInvoice,
   LineItem,
 } from "./invoiceDb";
+import { getDb } from "./db";
+import { invoices } from "../drizzle/schema";
+import { eq } from "drizzle-orm";
 
 const LineItemSchema = z.object({
   description: z.string(),
@@ -103,4 +107,26 @@ export const invoiceRouter = router({
     const invoiceNumber = await generateInvoiceNumber();
     return { invoiceNumber };
   }),
+
+  /**
+   * Hole alle Rechnungen (fuer Archiv)
+   */
+  getAll: protectedProcedure.query(async () => {
+    const db = await getDb();
+    if (!db) return [];
+    
+    // Hole alle Rechnungen
+    const allInvoices = await db.select().from(invoices);
+    return allInvoices || [];
+  }),
+
+  /**
+   * Loesche Rechnung
+   */
+  delete: protectedProcedure
+    .input(z.object({ invoiceId: z.number() }))
+    .mutation(async ({ input }) => {
+      await deleteInvoice(input.invoiceId);
+      return { success: true };
+    }),
 });

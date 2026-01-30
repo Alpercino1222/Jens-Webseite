@@ -20,23 +20,14 @@ export function InvoiceArchivePage() {
   const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
   const [actioningInvoiceId, setActioningInvoiceId] = useState<number | null>(null);
 
-  // Hole alle Anfragen mit Rechnungen
-  const requestsQuery = trpc.dashboard.getRequests.useQuery();
-  const requests = requestsQuery.data || [];
+  // Hole alle Rechnungen
+  const invoicesQuery = trpc.invoice.getAll.useQuery();
+  const allInvoices = invoicesQuery.data || [];
 
   // Mutations für Status-Updates
   const sendInvoiceMutation = trpc.invoiceSend.sendInvoice.useMutation();
   const markAsPaidMutation = trpc.invoiceSend.markAsPaid.useMutation();
-
-  // Sammle alle Rechnungen aus allen Anfragen
-  const allInvoices = useMemo(() => {
-    const invoices: any[] = [];
-    requests.forEach((req) => {
-      // Hier würden wir die Rechnungen für jede Anfrage laden
-      // Für jetzt verwenden wir ein Mock-System
-    });
-    return invoices;
-  }, [requests]);
+  const deleteInvoiceMutation = trpc.invoice.delete.useMutation();
 
   // Filtere und sortiere Rechnungen
   const filteredInvoices = useMemo(() => {
@@ -103,7 +94,7 @@ export function InvoiceArchivePage() {
       setActioningInvoiceId(invoiceId);
       await sendInvoiceMutation.mutateAsync({ invoiceId });
       toast.success("Rechnung versendet");
-      requestsQuery.refetch();
+      invoicesQuery.refetch();
     } catch (error) {
       toast.error("Fehler beim Versenden");
       console.error(error);
@@ -117,9 +108,23 @@ export function InvoiceArchivePage() {
       setActioningInvoiceId(invoiceId);
       await markAsPaidMutation.mutateAsync({ invoiceId });
       toast.success("Rechnung als bezahlt markiert");
-      requestsQuery.refetch();
+      invoicesQuery.refetch();
     } catch (error) {
       toast.error("Fehler beim Aktualisieren");
+      console.error(error);
+    } finally {
+      setActioningInvoiceId(null);
+    }
+  };
+
+  const handleDeleteInvoice = async (invoiceId: number) => {
+    try {
+      setActioningInvoiceId(invoiceId);
+      await deleteInvoiceMutation.mutateAsync({ invoiceId });
+      toast.success("Rechnung gelöscht");
+      invoicesQuery.refetch();
+    } catch (error) {
+      toast.error("Fehler beim Löschen");
       console.error(error);
     } finally {
       setActioningInvoiceId(null);
@@ -282,10 +287,12 @@ export function InvoiceArchivePage() {
                           <Button
                             size="sm"
                             variant="ghost"
-                            className="gap-1"
-                            title="PDF herunterladen"
+                            className="gap-1 text-red-600 hover:text-red-700"
+                            onClick={() => handleDeleteInvoice(invoice.id)}
+                            disabled={actioningInvoiceId === invoice.id}
+                            title="Rechnung löschen"
                           >
-                            <Download className="w-4 h-4" />
+                            {actioningInvoiceId === invoice.id ? "Wird gelöscht..." : "Löschen"}
                           </Button>
                         </div>
                       </td>
