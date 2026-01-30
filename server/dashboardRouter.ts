@@ -77,6 +77,7 @@ export const dashboardRouter = router({
         cleaningDetails: request.cleaningDetails ? JSON.parse(request.cleaningDetails) : null,
         gardenDetails: request.gardenDetails ? JSON.parse(request.gardenDetails) : null,
         clearanceDetails: request.clearanceDetails ? JSON.parse(request.clearanceDetails) : null,
+        photoUrls: request.photoUrls ? JSON.parse(request.photoUrls) : [],
       };
     }),
 

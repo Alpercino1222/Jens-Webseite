@@ -130,3 +130,8 @@
 - [x] Einsatzgebiet, Kontakt-E-Mail, WhatsApp-Link
 - [x] Dienstleistungen und Fragen pro Dienstleistung
 - [x] Alle Texte aus Konfiguration laden
+
+## Weitere Verbesserungen
+- [x] Admin-Benutzer (Owner) in Datenbank als Admin einrichten
+- [x] Foto-Upload-Anzeige in Detail-Ansicht implementieren
+- [x] Follow-up Cron-Job für automatische Erinnerungen einrichten (POST /api/cron/follow-up)

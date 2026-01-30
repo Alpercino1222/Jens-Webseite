@@ -103,6 +103,7 @@ export interface CreateRequestData {
   contactEmail: string;
   contactPhone?: string;
   additionalNotes?: string;
+  photoUrls?: string[];
 }
 
 export async function createRequest(data: CreateRequestData): Promise<number | null> {
@@ -125,6 +126,7 @@ export async function createRequest(data: CreateRequestData): Promise<number | n
       contactEmail: data.contactEmail,
       contactPhone: data.contactPhone || null,
       additionalNotes: data.additionalNotes || null,
+      photoUrls: data.photoUrls ? JSON.stringify(data.photoUrls) : null,
       status: "neu",
       statusChangedAt: new Date(),
     });

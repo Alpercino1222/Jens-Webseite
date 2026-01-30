@@ -61,6 +61,9 @@ export const requests = mysqlTable("requests", {
   contactPhone: varchar("contactPhone", { length: 50 }),
   additionalNotes: text("additionalNotes"),
   
+  // Hochgeladene Fotos (als JSON Array von URLs)
+  photoUrls: text("photoUrls"), // JSON array of photo URLs
+  
   // Status und interne Verwaltung
   status: requestStatusEnum.default("neu").notNull(),
   internalNote: text("internalNote"),

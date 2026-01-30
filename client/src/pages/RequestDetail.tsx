@@ -24,6 +24,8 @@ import {
   Leaf,
   Trash2,
   CheckCircle,
+  Image,
+  X,
 } from "lucide-react";
 import { DESIGN_CONFIG } from "../../../shared/siteConfig";
 
@@ -451,6 +453,40 @@ export function RequestDetail() {
                 </CardHeader>
                 <CardContent>
                   <p className="whitespace-pre-wrap">{request.additionalNotes}</p>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Hochgeladene Fotos */}
+            {request.photoUrls && (request.photoUrls as string[]).length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Image className="w-5 h-5" />
+                    Hochgeladene Fotos ({(request.photoUrls as string[]).length})
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    {(request.photoUrls as string[]).map((url, index) => (
+                      <a
+                        key={index}
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="relative group aspect-square rounded-lg overflow-hidden border hover:border-primary transition-colors"
+                      >
+                        <img
+                          src={url}
+                          alt={`Foto ${index + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                          <span className="text-white text-sm font-medium">Vergrößern</span>
+                        </div>
+                      </a>
+                    ))}
+                  </div>
                 </CardContent>
               </Card>
             )}
