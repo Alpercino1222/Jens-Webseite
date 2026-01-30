@@ -276,3 +276,7 @@
 - [x] Status-Buttons im InvoiceArchive (Versenden, Bezahlt, Erinnerung)
 - [x] Versend-Bestätigung mit Toast-Meldung
 - [x] Status-Update nach Versand
+
+
+## Bugs
+- [x] PDF-Generierung fehlgeschlagen - Behoben mit direktem Fetch statt Query
