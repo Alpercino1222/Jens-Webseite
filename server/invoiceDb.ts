@@ -39,7 +39,8 @@ export const createInvoiceFromRequest = async (
   lineItems: LineItem[],
   dueDate: Date,
   notes?: string,
-  paymentTerms?: string
+  paymentTerms?: string,
+  isKleinunternehmer: boolean = true
 ) => {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
@@ -59,7 +60,8 @@ export const createInvoiceFromRequest = async (
 
   // Berechne Summen
   const subtotal = lineItems.reduce((sum, item) => sum + item.total, 0);
-  const tax = Math.round(subtotal * 0.19); // 19% MwSt
+  // Kleinunternehmer: keine MwSt, sonst 19%
+  const tax = isKleinunternehmer ? 0 : Math.round(subtotal * 0.19);
   const total = subtotal + tax;
 
   const invoice = await db.insert(invoices).values({

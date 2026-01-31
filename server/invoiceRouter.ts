@@ -32,6 +32,7 @@ export const invoiceRouter = router({
         dueDate: z.date(),
         notes: z.string().optional(),
         paymentTerms: z.string().optional(),
+        isKleinunternehmer: z.boolean().default(true),
       })
     )
     .mutation(async ({ input, ctx }) => {
@@ -41,7 +42,8 @@ export const invoiceRouter = router({
         input.lineItems,
         input.dueDate,
         input.notes,
-        input.paymentTerms
+        input.paymentTerms,
+        input.isKleinunternehmer
       );
 
       return {

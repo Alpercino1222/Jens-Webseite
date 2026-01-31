@@ -200,6 +200,7 @@ export function InvoiceEditor({
         dueDate: invoice.dueDate,
         notes: invoice.notes,
         paymentTerms: invoice.paymentTerms,
+        isKleinunternehmer,
       });
 
       setInvoice((prev) => ({
