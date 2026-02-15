@@ -300,3 +300,15 @@
 - [x] Logo-Pfad robuster gemacht (mehrere Pfade werden geprüft)
 - [x] Icon-Farben im Angebotsformular: Garten-Services grün, Gebäude-Services blau
 - [x] BUG: Rechnungs-Formatierung - Gesamtbetrag Spalte leer, fehlende €-Symbole, Zeilenumbruch
+
+
+## Vercel Migration
+
+- [ ] Aktuelle Version zu GitHub pushen
+- [ ] Backend zu Vercel Serverless Functions umbauen (Express → API Routes)
+- [ ] JWT Auth mit httpOnly Cookies implementieren
+- [ ] CRUD Endpunkte für Leads: POST/GET/PATCH/DELETE /api/leads
+- [ ] Admin Login Endpunkte: POST/GET /api/auth/login/logout/me
+- [ ] PlanetScale MySQL Datenbank konfigurieren
+- [ ] Vercel Konfiguration und Environment Variables
+- [ ] Deployment testen
