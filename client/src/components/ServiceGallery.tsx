@@ -10,19 +10,19 @@ const services = [
   {
     title: 'Gartenpflege',
     description: 'Wir bieten fachgerechte Gartenpflege und professionelle Gartenbauarbeiten. Von der regelmäßigen Pflege bis zur Neugestaltung sorgen wir für gepflegte, ansprechende Grünflächen.',
-    image: '/gartenpflege-new.png',
+    image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663234853310/ZJgJMZXnvZMrjJIg.png',
     imagePosition: 'object-center',
   },
   {
     title: 'Rollrasen verlegen',
     description: 'Wir bieten die fachgerechte Rollrasenverlegung für private und gewerbliche Außenanlagen. Von der optimalen Bodenvorbereitung bis zur präzisen Verlegung sorgen wir für eine sofort belastbare Rasenfläche.',
-    image: '/service-rollrasen-new.jpg',
+    image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663234853310/TZfzsriZKQoFfovI.jpg',
     imagePosition: 'object-center',
   },
   {
     title: 'Entrümpelung',
     description: 'Wir bieten zuverlässige Entrümpelungen von Wohnungen, Häusern, Kellern und Gewerbeobjekten. Schnell, diskret und fachgerecht sorgen wir für Ordnung und eine besenreine Übergabe.',
-    image: '/entruempelung.png',
+    image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663234853310/ieAAoUDtfnQVTKst.png',
     imagePosition: 'object-center',
   },
 ];
