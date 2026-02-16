@@ -2,6 +2,7 @@ import { z } from "zod";
 import { publicProcedure, router } from "./_core/trpc";
 import { notifyOwner } from "./_core/notification";
 import { sendEmailViaSMTP } from "./smtpEmailService";
+import { ENV } from "./_core/env";
 import { TRPCError } from "@trpc/server";
 import { createRequest } from "./db";
 import { COMPANY_CONFIG } from "../shared/siteConfig";
@@ -321,27 +322,42 @@ export const quoteRouter = router({
       const emailTitle = `Neue Angebotsanfrage: ${input.contact.name} - ${input.services.map(s => SERVICE_LABELS[s] || s).join(', ')}`;
 
       // Versuche zuerst SMTP-Email zu versenden
-      const adminEmail = process.env.ADMIN_EMAIL;
+      const adminEmail = ENV.adminEmail;
       let notificationSent = false;
       
+      console.log(`[QuoteRouter] Admin email: ${adminEmail}`);
+      console.log(`[QuoteRouter] SMTP configured: ${!!ENV.smtpHost}`);
+      
       if (adminEmail) {
-        const htmlContent = `<html><body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;"><div style="max-width: 600px; margin: 0 auto; padding: 20px;"><h2 style="color: #4CAF50;">Neue Angebotsanfrage</h2><pre style="background-color: #f5f5f5; padding: 15px; border-radius: 4px; overflow-x: auto;">${emailContent}</pre><hr style="border: none; border-top: 1px solid #eee; margin-top: 40px;"><p style="font-size: 12px; color: #999;">${COMPANY_CONFIG.fullName}<br>${COMPANY_CONFIG.contact.phone}</p></div></body></html>`;
-        
-        notificationSent = await sendEmailViaSMTP(
-          adminEmail,
-          emailTitle,
-          htmlContent,
-          emailContent
-        );
-        console.log(`[QuoteRouter] SMTP notification sent to ${adminEmail}: ${notificationSent}`);
+        try {
+          const htmlContent = `<html><body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;"><div style="max-width: 600px; margin: 0 auto; padding: 20px;"><h2 style="color: #4CAF50;">Neue Angebotsanfrage</h2><pre style="background-color: #f5f5f5; padding: 15px; border-radius: 4px; overflow-x: auto;">${emailContent}</pre><hr style="border: none; border-top: 1px solid #eee; margin-top: 40px;"><p style="font-size: 12px; color: #999;">${COMPANY_CONFIG.fullName}<br>${COMPANY_CONFIG.contact.phone}</p></div></body></html>`;
+          
+          console.log(`[QuoteRouter] Sending SMTP email to ${adminEmail}...`);
+          notificationSent = await sendEmailViaSMTP(
+            adminEmail,
+            emailTitle,
+            htmlContent,
+            emailContent
+          );
+          console.log(`[QuoteRouter] SMTP result: ${notificationSent}`);
+        } catch (err) {
+          console.error(`[QuoteRouter] SMTP error:`, err);
+          notificationSent = false;
+        }
       }
       
       // Fallback zu Manus Notification Service
       if (!notificationSent) {
-        notificationSent = await notifyOwner({
-          title: emailTitle,
-          content: emailContent,
-        });
+        console.log(`[QuoteRouter] Fallback to Manus notification...`);
+        try {
+          notificationSent = await notifyOwner({
+            title: emailTitle,
+            content: emailContent,
+          });
+          console.log(`[QuoteRouter] Manus result: ${notificationSent}`);
+        } catch (err) {
+          console.error(`[QuoteRouter] Notification error:`, err);
+        }
       }
 
       if (!notificationSent && !requestId) {
