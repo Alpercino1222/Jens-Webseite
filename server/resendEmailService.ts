@@ -1,7 +1,19 @@
 import { Resend } from "resend";
 import { COMPANY_CONFIG } from "../shared/siteConfig";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Lazy-load Resend to ensure env vars are available
+let resendInstance: Resend | null = null;
+
+const getResendInstance = (): Resend => {
+  if (!resendInstance) {
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) {
+      throw new Error("RESEND_API_KEY not configured");
+    }
+    resendInstance = new Resend(apiKey);
+  }
+  return resendInstance;
+};
 
 /**
  * Send email via Resend
@@ -20,6 +32,7 @@ export const sendEmailViaResend = async (
   const fromEmail = process.env.SMTP_FROM_EMAIL || COMPANY_CONFIG.contact.email;
 
   try {
+    const resend = getResendInstance();
     const response = await resend.emails.send({
       from: `${COMPANY_CONFIG.name} <noreply@j-company-saarland.de>`,
       to: toEmail,
@@ -50,6 +63,7 @@ export const testResendConnection = async (): Promise<{ success: boolean; error?
   }
 
   try {
+    const resend = getResendInstance();
     const response = await resend.emails.send({
       from: "onboarding@resend.dev",
       to: "delivered@resend.dev",
