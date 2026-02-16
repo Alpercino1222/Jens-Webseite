@@ -1,0 +1,71 @@
+import { Resend } from "resend";
+import { COMPANY_CONFIG } from "../shared/siteConfig";
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+
+/**
+ * Send email via Resend
+ */
+export const sendEmailViaResend = async (
+  toEmail: string,
+  subject: string,
+  htmlContent: string,
+  textContent?: string
+): Promise<boolean> => {
+  if (!process.env.RESEND_API_KEY) {
+    console.error("[Resend] API key not configured");
+    return false;
+  }
+
+  const fromEmail = process.env.SMTP_FROM_EMAIL || COMPANY_CONFIG.contact.email;
+
+  try {
+    const response = await resend.emails.send({
+      from: `${COMPANY_CONFIG.name} <noreply@resend.dev>`,
+      to: toEmail,
+      subject,
+      html: htmlContent,
+      text: textContent || htmlContent.replace(/<[^>]*>/g, ""),
+    });
+
+    if (response.error) {
+      console.error(`[Resend] Error sending email to ${toEmail}:`, response.error);
+      return false;
+    }
+
+    console.log(`[Resend] Email sent to ${toEmail}, ID: ${response.data?.id}`);
+    return true;
+  } catch (error) {
+    console.error(`[Resend] Failed to send email to ${toEmail}:`, error);
+    return false;
+  }
+};
+
+/**
+ * Test Resend connection
+ */
+export const testResendConnection = async (): Promise<{ success: boolean; error?: string }> => {
+  if (!process.env.RESEND_API_KEY) {
+    return { success: false, error: "Resend API key not configured" };
+  }
+
+  try {
+    const response = await resend.emails.send({
+      from: "onboarding@resend.dev",
+      to: "delivered@resend.dev",
+      subject: "Test",
+      html: "<p>Test</p>",
+    });
+
+    if (response.error) {
+      return { success: false, error: response.error.message };
+    }
+
+    return { success: true };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Unknown error",
+    };
+  }
+};
