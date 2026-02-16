@@ -21,7 +21,7 @@ export const sendEmailViaResend = async (
 
   try {
     const response = await resend.emails.send({
-      from: `${COMPANY_CONFIG.name} <noreply@resend.dev>`,
+      from: `${COMPANY_CONFIG.name} <noreply@j-company-saarland.de>`,
       to: toEmail,
       subject,
       html: htmlContent,
