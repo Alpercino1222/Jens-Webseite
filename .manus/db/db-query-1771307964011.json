@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE users SET passwordHash = '$2a$10$kLvfJ0jfJ8jfJ8jfJ8jfJ.kLvfJ0jfJ8jfJ8jfJ8jfJ8jfJ8jfJ8jf', loginMethod = 'password' WHERE email IN ('j.company.service24@gmail.com', 'Alper.koc1987@gmail.com');",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3iqm5Kqy75rvzHS.d01e368d60db --database iC5BvccjT783XfJz2g6err --execute UPDATE users SET passwordHash = '$2a$10$kLvfJ0jfJ8jfJ8jfJ8jfJ.kLvfJ0jfJ8jfJ8jfJ8jfJ8jfJ8jfJ8jf', loginMethod = 'password' WHERE email IN ('j.company.service24@gmail.com', 'Alper.koc1987@gmail.com');",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 359
+}
