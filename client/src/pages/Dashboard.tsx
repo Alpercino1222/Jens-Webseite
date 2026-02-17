@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import DashboardLayout from "@/components/DashboardLayout";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -55,7 +55,14 @@ const SERVICE_LABELS: Record<string, string> = {
 
 export function Dashboard() {
   const { user } = useAuth();
+  const [, setLocation] = useLocation();
   const [statusFilter, setStatusFilter] = useState<RequestStatus | "alle">("alle");
+
+  // Redirect to login if not authenticated
+  if (!user || user.role !== "admin") {
+    setLocation("/login");
+    return null;
+  }
 
   const { data: requests, isLoading, refetch } = trpc.dashboard.getRequests.useQuery(
     statusFilter === "alle" ? undefined : { status: statusFilter },

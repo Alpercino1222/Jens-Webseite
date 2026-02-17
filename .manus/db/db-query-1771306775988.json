@@ -1,0 +1,13 @@
+{
+  "query": "SELECT COUNT(*) as total FROM requests;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3iqm5Kqy75rvzHS.d01e368d60db --database iC5BvccjT783XfJz2g6err --execute SELECT COUNT(*) as total FROM requests;",
+  "rows": [
+    {
+      "total": "21"
+    }
+  ],
+  "messages": [],
+  "stdout": "total\n21\n",
+  "stderr": "",
+  "execution_time_ms": 354
+}
