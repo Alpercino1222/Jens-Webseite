@@ -360,7 +360,9 @@ export const quoteRouter = router({
         }
       }
 
-      if (!notificationSent && !requestId) {
+      // Always require notification to be sent
+      if (!notificationSent) {
+        console.error(`[QuoteRouter] CRITICAL: Notification failed! Resend and Manus both failed.`);
         throw new TRPCError({
           code: 'INTERNAL_SERVER_ERROR',
           message: 'Die Anfrage konnte nicht übermittelt werden. Bitte versuchen Sie es später erneut.',

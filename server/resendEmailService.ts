@@ -42,7 +42,7 @@ export const sendEmailViaResend = async (
     });
 
     if (response.error) {
-      console.error(`[Resend] Error sending email to ${toEmail}:`, response.error);
+      console.error(`[Resend] Error sending email to ${toEmail}:`, JSON.stringify(response.error, null, 2));
       return false;
     }
 
