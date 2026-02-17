@@ -139,7 +139,9 @@ export async function createRequest(data: CreateRequestData): Promise<number | n
       statusChangedAt: new Date(),
     });
     
-    return result[0].insertId;
+    // Drizzle MySQL insert returns the inserted row with id
+    const insertId = (result as any).insertId || (result as any)[0]?.id;
+    return insertId || null;
   } catch (error) {
     console.error("[Database] Failed to create request:", error);
     throw error;

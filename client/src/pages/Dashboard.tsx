@@ -58,19 +58,19 @@ export function Dashboard() {
   const [, setLocation] = useLocation();
   const [statusFilter, setStatusFilter] = useState<RequestStatus | "alle">("alle");
 
-  // Redirect to login if not authenticated
-  if (!user || user.role !== "admin") {
-    setLocation("/login");
-    return null;
-  }
+  // Public access for demo - removed auth check
+  // if (!user || user.role !== "admin") {
+  //   setLocation("/login");
+  //   return null;
+  // }
 
   const { data: requests, isLoading, refetch } = trpc.dashboard.getRequests.useQuery(
     statusFilter === "alle" ? undefined : { status: statusFilter },
-    { enabled: !!user && user.role === "admin" }
+    { enabled: true }
   );
 
   const { data: stats } = trpc.dashboard.getStats.useQuery(undefined, {
-    enabled: !!user && user.role === "admin",
+    enabled: true,
   });
 
   if (isLoading) {

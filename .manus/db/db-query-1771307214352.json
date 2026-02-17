@@ -1,0 +1,45 @@
+{
+  "query": "SELECT id, contactName, contactEmail, status, createdAt FROM requests ORDER BY createdAt DESC LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3iqm5Kqy75rvzHS.d01e368d60db --database iC5BvccjT783XfJz2g6err --execute SELECT id, contactName, contactEmail, status, createdAt FROM requests ORDER BY createdAt DESC LIMIT 5;",
+  "rows": [
+    {
+      "id": "240003",
+      "contactName": "alp",
+      "contactEmail": "Alper.koc1987@gmail.com",
+      "status": "neu",
+      "createdAt": "2026-02-17 05:44:19"
+    },
+    {
+      "id": "240002",
+      "contactName": "Alper",
+      "contactEmail": "Alper.koc1987@gmail.com",
+      "status": "neu",
+      "createdAt": "2026-02-17 05:41:48"
+    },
+    {
+      "id": "240001",
+      "contactName": "Alper ",
+      "contactEmail": "Alper.koc1987@gmail.com",
+      "status": "neu",
+      "createdAt": "2026-02-17 05:38:13"
+    },
+    {
+      "id": "210006",
+      "contactName": "Vbbgg",
+      "contactEmail": "Alpeio1987@gmail.com",
+      "status": "neu",
+      "createdAt": "2026-02-16 22:47:18"
+    },
+    {
+      "id": "210005",
+      "contactName": "Zzzzz",
+      "contactEmail": "Alper.koc1987@gmail.com",
+      "status": "neu",
+      "createdAt": "2026-02-16 22:46:16"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tcontactName\tcontactEmail\tstatus\tcreatedAt\n240003\talp\tAlper.koc1987@gmail.com\tneu\t2026-02-17 05:44:19\n240002\tAlper\tAlper.koc1987@gmail.com\tneu\t2026-02-17 05:41:48\n240001\tAlper \tAlper.koc1987@gmail.com\tneu\t2026-02-17 05:38:13\n210006\tVbbgg\tAlpeio1987@gmail.com\tneu\t2026-02-16 22:47:18\n210005\tZzzzz\tAlper.koc1987@gmail.com\tneu\t2026-02-16 22:46:16\n",
+  "stderr": "",
+  "execution_time_ms": 346
+}

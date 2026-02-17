@@ -1,51 +1,44 @@
-import fetch from 'node-fetch';
+import fetch from "node-fetch";
 
-const API_URL = 'http://localhost:3000/api/trpc/quote.submit';
+const API_URL = "http://localhost:3000/api/trpc/quote.submit";
 
 const testData = {
-  services: ['gebaeudereinigung'],
-  cleaningDetails: {
-    objectType: 'privat',
-    cleaningTypes: ['unterhaltsreinigung'],
-    frequency: 'regelmaessig',
-    sizeDescription: 'Kleine Wohnung, 50m²'
+  services: ["gartenpflege"],
+  cleaningDetails: undefined,
+  gardenDetails: {
+    objectType: "privat",
+    gardenSize: "klein",
+    services: ["rasen_maehen"],
+    frequency: "einmalig",
   },
+  clearanceDetails: undefined,
   location: {
-    postalCode: '66111',
-    city: 'Saarbrücken',
-    timeFrame: 'sofort'
+    postalCode: "66123",
+    city: "Saarbrücken",
+    timeFrame: "flexibel",
   },
   contact: {
-    name: 'Test Kunde',
-    email: 'test@example.com',
-    phone: '0123456789',
-    additionalNotes: 'Dies ist eine Test-Anfrage vom System'
-  }
+    name: "Test Kunde",
+    email: "test@example.com",
+    phone: "+49 123 456789",
+    additionalNotes: "Dies ist ein Test",
+  },
 };
 
-async function submitQuote() {
-  try {
-    console.log('Submitting test quote...');
-    console.log('Data:', JSON.stringify(testData, null, 2));
-    
-    const response = await fetch(API_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        0: testData
-      })
-    });
+try {
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      json: testData,
+    }),
+  });
 
-    const result = await response.json();
-    console.log('Response:', JSON.stringify(result, null, 2));
-    
-  } catch (error) {
-    console.error('Error:', error);
-  }
-  
-  process.exit(0);
+  const result = await response.json();
+  console.log("Response Status:", response.status);
+  console.log("Response:", JSON.stringify(result, null, 2));
+} catch (error) {
+  console.error("Error:", error.message);
 }
-
-submitQuote();

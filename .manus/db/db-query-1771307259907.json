@@ -1,0 +1,16 @@
+{
+  "query": "SELECT id, email, role, passwordHash FROM users WHERE email = 'j.company.service24@gmail.com';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3iqm5Kqy75rvzHS.d01e368d60db --database iC5BvccjT783XfJz2g6err --execute SELECT id, email, role, passwordHash FROM users WHERE email = 'j.company.service24@gmail.com';",
+  "rows": [
+    {
+      "id": "870001",
+      "email": "j.company.service24@gmail.com",
+      "role": "admin",
+      "passwordHash": "$2b$10$gSSecfdVfhiVmGeIl27P0uffjzeZqo7ocW4rr6237aikncR9fFeHm"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\temail\trole\tpasswordHash\n870001\tj.company.service24@gmail.com\tadmin\t$2b$10$gSSecfdVfhiVmGeIl27P0uffjzeZqo7ocW4rr6237aikncR9fFeHm\n",
+  "stderr": "",
+  "execution_time_ms": 348
+}

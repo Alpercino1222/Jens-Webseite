@@ -257,8 +257,35 @@ class SDKServer {
   }
 
   async authenticateRequest(req: Request): Promise<User> {
-    // Regular authentication flow
+    // Try password auth first (for email/password login)
     const cookies = this.parseCookies(req.headers.cookie);
+    const authToken = cookies.get("auth_token");
+    
+    if (authToken) {
+      try {
+        const jwt = require("jsonwebtoken");
+        const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-change-in-production";
+        const decoded = jwt.verify(authToken, JWT_SECRET) as any;
+        
+        // Get user from database by ID
+        const userDb = await db.getDb();
+        if (userDb) {
+          const { users } = require("../../drizzle/schema");
+          const { eq } = require("drizzle-orm");
+          const results = await userDb.select().from(users).where(
+            eq(users.id, decoded.userId)
+          ).limit(1);
+          
+          if (results.length > 0) {
+            return results[0] as User;
+          }
+        }
+      } catch (error) {
+        console.warn("[Auth] Password auth token verification failed", String(error));
+      }
+    }
+    
+    // Fall back to OAuth authentication
     const sessionCookie = cookies.get(COOKIE_NAME);
     const session = await this.verifySession(sessionCookie);
 

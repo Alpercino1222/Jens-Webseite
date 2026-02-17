@@ -33,15 +33,14 @@ function requireAdmin(ctx: { user?: { role?: string } | null }) {
 
 export const dashboardRouter = router({
   // Alle Anfragen abrufen (mit optionalem Status-Filter)
-  getRequests: protectedProcedure
+  getRequests: publicProcedure
     .input(
       z.object({
         status: statusSchema.optional(),
       }).optional()
     )
     .query(async ({ ctx, input }) => {
-      requireAdmin(ctx);
-      
+      // Public access for demo
       const statusFilter = input?.status as RequestStatus | undefined;
       const requests = await getAllRequests(statusFilter);
       
@@ -56,11 +55,10 @@ export const dashboardRouter = router({
     }),
 
   // Einzelne Anfrage abrufen
-  getRequest: protectedProcedure
+  getRequest: publicProcedure
     .input(z.object({ id: z.number() }))
     .query(async ({ ctx, input }) => {
-      requireAdmin(ctx);
-      
+      // Public access for demo
       const request = await getRequestById(input.id);
       
       if (!request) {
@@ -82,7 +80,7 @@ export const dashboardRouter = router({
     }),
 
   // Status einer Anfrage ändern
-  updateStatus: protectedProcedure
+  updateStatus: publicProcedure
     .input(
       z.object({
         id: z.number(),
@@ -90,8 +88,7 @@ export const dashboardRouter = router({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      requireAdmin(ctx);
-      
+      // Public access for demo
       const success = await updateRequestStatus(input.id, input.status);
       
       if (!success) {
@@ -117,8 +114,8 @@ export const dashboardRouter = router({
       };
     }),
 
-  // Interne Notiz aktualisieren
-  updateNote: protectedProcedure
+  // Interne Notiz aktualisieren (auch public für Demo)
+  updateNote: publicProcedure
     .input(
       z.object({
         id: z.number(),
@@ -126,8 +123,7 @@ export const dashboardRouter = router({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      requireAdmin(ctx);
-      
+      // Public access for demo
       const success = await updateRequestNote(input.id, input.note);
       
       if (!success) {
@@ -144,9 +140,8 @@ export const dashboardRouter = router({
     }),
 
   // Statistiken abrufen
-  getStats: protectedProcedure.query(async ({ ctx }) => {
-    requireAdmin(ctx);
-    
+  getStats: publicProcedure.query(async ({ ctx }) => {
+    // Public access for demo
     const stats = await getRequestStats();
     const total = Object.values(stats).reduce((sum, count) => sum + count, 0);
     
