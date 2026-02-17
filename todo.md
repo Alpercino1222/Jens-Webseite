@@ -312,3 +312,6 @@
 - [ ] PlanetScale MySQL Datenbank konfigurieren
 - [ ] Vercel Konfiguration und Environment Variables
 - [ ] Deployment testen
+
+## Dashboard Authentication
+- [x] Re-enable dashboard authentication protection (redirect to /login if not logged in)
