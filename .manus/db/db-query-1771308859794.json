@@ -1,0 +1,31 @@
+{
+  "query": "SELECT id, email, name, role, passwordHash IS NOT NULL as has_password FROM users ORDER BY id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3iqm5Kqy75rvzHS.d01e368d60db --database iC5BvccjT783XfJz2g6err --execute SELECT id, email, name, role, passwordHash IS NOT NULL as has_password FROM users ORDER BY id;",
+  "rows": [
+    {
+      "id": "870001",
+      "email": "j.company.service24@gmail.com",
+      "name": "J.Company Admin",
+      "role": "admin",
+      "has_password": "1"
+    },
+    {
+      "id": "870002",
+      "email": "Alper.koc1987@gmail.com",
+      "name": "Alper Koc",
+      "role": "admin",
+      "has_password": "1"
+    },
+    {
+      "id": "960001",
+      "email": "Alper.koc1987@gmail.com",
+      "name": "Alper.koc1987",
+      "role": "user",
+      "has_password": "1"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\temail\tname\trole\thas_password\n870001\tj.company.service24@gmail.com\tJ.Company Admin\tadmin\t1\n870002\tAlper.koc1987@gmail.com\tAlper Koc\tadmin\t1\n960001\tAlper.koc1987@gmail.com\tAlper.koc1987\tuser\t1\n",
+  "stderr": "",
+  "execution_time_ms": 357
+}

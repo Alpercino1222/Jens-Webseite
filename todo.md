@@ -315,3 +315,6 @@
 
 ## Dashboard Authentication
 - [x] Re-enable dashboard authentication protection (redirect to /login if not logged in)
+
+## Login Bug
+- [x] Fix password authentication - returns wrong user (always returns first admin instead of matching email)

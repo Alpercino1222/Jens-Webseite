@@ -1,0 +1,28 @@
+{
+  "query": "SELECT id, email, name, role FROM users;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3iqm5Kqy75rvzHS.d01e368d60db --database iC5BvccjT783XfJz2g6err --execute SELECT id, email, name, role FROM users;",
+  "rows": [
+    {
+      "id": "870001",
+      "email": "j.company.service24@gmail.com",
+      "name": "J.Company Admin",
+      "role": "admin"
+    },
+    {
+      "id": "870002",
+      "email": "Alper.koc1987@gmail.com",
+      "name": "Alper Koc",
+      "role": "admin"
+    },
+    {
+      "id": "960001",
+      "email": "Alper.koc1987@gmail.com",
+      "name": "Alper.koc1987",
+      "role": "admin"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\temail\tname\trole\n870001\tj.company.service24@gmail.com\tJ.Company Admin\tadmin\n870002\tAlper.koc1987@gmail.com\tAlper Koc\tadmin\n960001\tAlper.koc1987@gmail.com\tAlper.koc1987\tadmin\n",
+  "stderr": "",
+  "execution_time_ms": 351
+}

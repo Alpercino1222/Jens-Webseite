@@ -5,6 +5,9 @@ import { parse as parseCookieHeader } from "cookie";
 import type { Request } from "express";
 import { SignJWT, jwtVerify } from "jose";
 import type { User } from "../../drizzle/schema";
+import { users } from "../../drizzle/schema";
+import { eq } from "drizzle-orm";
+import jwt from "jsonwebtoken";
 import * as db from "../db";
 import { ENV } from "./env";
 import type {
@@ -263,15 +266,12 @@ class SDKServer {
     
     if (authToken) {
       try {
-        const jwt = require("jsonwebtoken");
         const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-change-in-production";
         const decoded = jwt.verify(authToken, JWT_SECRET) as any;
         
         // Get user from database by ID
         const userDb = await db.getDb();
         if (userDb) {
-          const { users } = require("../../drizzle/schema");
-          const { eq } = require("drizzle-orm");
           const results = await userDb.select().from(users).where(
             eq(users.id, decoded.userId)
           ).limit(1);

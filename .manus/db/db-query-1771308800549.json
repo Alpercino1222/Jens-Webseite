@@ -1,0 +1,42 @@
+{
+  "query": "SELECT id, email, name, role, createdAt, passwordHash IS NOT NULL as has_password FROM users WHERE email IN ('j.company.service24@gmail.com', 'Alper.koc1987@gmail.com', 'alper.koc1987@googlemail.com') ORDER BY id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3iqm5Kqy75rvzHS.d01e368d60db --database iC5BvccjT783XfJz2g6err --execute SELECT id, email, name, role, createdAt, passwordHash IS NOT NULL as has_password FROM users WHERE email IN ('j.company.service24@gmail.com', 'Alper.koc1987@gmail.com', 'alper.koc1987@googlemail.com') ORDER BY id;",
+  "rows": [
+    {
+      "id": "1",
+      "email": "alper.koc1987@googlemail.com",
+      "name": "Alper Koc",
+      "role": "admin",
+      "createdAt": "2026-01-30 01:59:15",
+      "has_password": "0"
+    },
+    {
+      "id": "870001",
+      "email": "j.company.service24@gmail.com",
+      "name": "J.Company Admin",
+      "role": "admin",
+      "createdAt": "2026-02-16 19:56:28",
+      "has_password": "1"
+    },
+    {
+      "id": "870002",
+      "email": "Alper.koc1987@gmail.com",
+      "name": "Alper Koc",
+      "role": "admin",
+      "createdAt": "2026-02-16 19:56:28",
+      "has_password": "1"
+    },
+    {
+      "id": "960001",
+      "email": "Alper.koc1987@gmail.com",
+      "name": "Alper.koc1987",
+      "role": "user",
+      "createdAt": "2026-02-17 05:33:36",
+      "has_password": "1"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\temail\tname\trole\tcreatedAt\thas_password\n1\talper.koc1987@googlemail.com\tAlper Koc\tadmin\t2026-01-30 01:59:15\t0\n870001\tj.company.service24@gmail.com\tJ.Company Admin\tadmin\t2026-02-16 19:56:28\t1\n870002\tAlper.koc1987@gmail.com\tAlper Koc\tadmin\t2026-02-16 19:56:28\t1\n960001\tAlper.koc1987@gmail.com\tAlper.koc1987\tuser\t2026-02-17 05:33:36\t1\n",
+  "stderr": "",
+  "execution_time_ms": 355
+}

@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO users (email, name, role, passwordHash, loginMethod, invitationStatus, createdAt, updatedAt) VALUES \n('j.company.service24@gmail.com', 'J.Company Admin', 'admin', '$2b$10$NUEk5ZFIpGZyGAbkY44I2O8dMG/FKz8jgkdVQiexm4PG1dWOs/fb2', 'password', 'accepted', NOW(), NOW()),\n('Alper.koc1987@gmail.com', 'Alper Koc', 'admin', '$2b$10$NUEk5ZFIpGZyGAbkY44I2O8dMG/FKz8jgkdVQiexm4PG1dWOs/fb2', 'password', 'accepted', NOW(), NOW());",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3iqm5Kqy75rvzHS.d01e368d60db --database iC5BvccjT783XfJz2g6err --execute INSERT INTO users (email, name, role, passwordHash, loginMethod, invitationStatus, createdAt, updatedAt) VALUES \n('j.company.service24@gmail.com', 'J.Company Admin', 'admin', '$2b$10$NUEk5ZFIpGZyGAbkY44I2O8dMG/FKz8jgkdVQiexm4PG1dWOs/fb2', 'password', 'accepted', NOW(), NOW()),\n('Alper.koc1987@gmail.com', 'Alper Koc', 'admin', '$2b$10$NUEk5ZFIpGZyGAbkY44I2O8dMG/FKz8jgkdVQiexm4PG1dWOs/fb2', 'password', 'accepted', NOW(), NOW());",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 352
+}
