@@ -318,3 +318,6 @@
 
 ## Login Bug
 - [x] Fix password authentication - returns wrong user (always returns first admin instead of matching email)
+
+## Email Sending Bug
+- [x] Fix invoice email sending - "E-Mail konnte nicht versendet werden" error when sending invoices to customers

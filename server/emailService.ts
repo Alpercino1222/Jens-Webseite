@@ -13,6 +13,10 @@ import { RequestStatus } from "../drizzle/schema";
  */
 export async function sendEmail(to: string, subject: string, htmlContent: string): Promise<boolean> {
   try {
+    console.log(`[Email] Attempting to send email to ${to}`);
+    console.log(`[Email] API URL: ${process.env.BUILT_IN_FORGE_API_URL}`);
+    console.log(`[Email] API Key present: ${!!process.env.BUILT_IN_FORGE_API_KEY}`);
+    
     const response = await fetch(`${process.env.BUILT_IN_FORGE_API_URL}/email/send`, {
       method: "POST",
       headers: {
@@ -28,11 +32,13 @@ export async function sendEmail(to: string, subject: string, htmlContent: string
     });
 
     if (!response.ok) {
-      console.error(`[Email] Failed to send email to ${to}:`, response.statusText);
+      const errorText = await response.text();
+      console.error(`[Email] Failed to send email to ${to}:`, response.status, response.statusText, errorText);
       return false;
     }
 
-    console.log(`[Email] Successfully sent to ${to}`);
+    const responseData = await response.json();
+    console.log(`[Email] Successfully sent to ${to}`, responseData);
     return true;
   } catch (error) {
     console.error(`[Email] Error sending email to ${to}:`, error);

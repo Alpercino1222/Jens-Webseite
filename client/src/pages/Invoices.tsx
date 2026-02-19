@@ -67,33 +67,26 @@ export function InvoicesPage() {
     return labels[status] || status;
   };
 
+  // tRPC Mutation für Email-Versand
+  const sendInvoiceMutation = trpc.invoiceSend.sendInvoice.useMutation({
+    onSuccess: () => {
+      toast.success("Rechnung erfolgreich versendet");
+      invoicesQuery.refetch();
+      setSendingInvoiceId(null);
+    },
+    onError: (error) => {
+      console.error("Fehler beim E-Mail-Versand:", error);
+      toast.error(error.message || "E-Mail konnte nicht versendet werden");
+      setSendingInvoiceId(null);
+    },
+  });
+
   const handleSendEmail = async (invoiceId: number) => {
     try {
       setSendingInvoiceId(invoiceId);
-      
-      const response = await fetch("/api/invoice/send-email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ invoiceId }),
-      });
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error("API Error:", errorData);
-        toast.error("E-Mail konnte nicht versendet werden");
-        return;
-      }
-
-      const data = await response.json();
-      toast.success(`Rechnung an ${data.email} versendet`);
-      
-      // Aktualisiere die Rechnungsliste
-      invoicesQuery.refetch();
+      await sendInvoiceMutation.mutateAsync({ invoiceId });
     } catch (error) {
-      console.error("Fehler beim E-Mail-Versand:", error);
-      toast.error("Fehler beim Versand");
-    } finally {
-      setSendingInvoiceId(null);
+      // Error already handled in onError
     }
   };
 
