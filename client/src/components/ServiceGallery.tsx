@@ -10,7 +10,7 @@ const services = [
   {
     title: 'Gartenpflege',
     description: 'Wir bieten fachgerechte Gartenpflege und professionelle Gartenbauarbeiten. Von der regelmäßigen Pflege bis zur Neugestaltung sorgen wir für gepflegte, ansprechende Grünflächen.',
-    image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663234853310/ZJgJMZXnvZMrjJIg.png',
+    image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663234853310/ZDeuofHTbaQvyJAZ.jpeg',
     imagePosition: 'object-center',
   },
   {
