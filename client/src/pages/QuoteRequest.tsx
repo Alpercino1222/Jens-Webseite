@@ -262,7 +262,7 @@ export default function QuoteRequest() {
             <div className="mb-10">
               <div className="rounded-2xl overflow-hidden shadow-lg border border-primary/10">
                 <img 
-                  src="/hero-banner.png" 
+                  src="/hero-banner-new.jpg" 
                   alt="J.Company - Ihr Partner für Garten- und Gebäudeservice in Sulzbach" 
                   className="w-full h-auto object-cover"
                 />

@@ -321,3 +321,6 @@
 
 ## Email Sending Bug
 - [x] Fix invoice email sending - "E-Mail konnte nicht versendet werden" error when sending invoices to customers
+
+## Image Update
+- [x] Replace hero image on homepage with new garden worker image (man with hedge trimmer)
