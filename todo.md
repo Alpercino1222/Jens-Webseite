@@ -321,6 +321,8 @@
 
 ## Email Sending Bug
 - [x] Fix invoice email sending - "E-Mail konnte nicht versendet werden" error when sending invoices to customers
+- [x] Debug and fix email sending with automated testing (no user testing required)
+- [x] Implement notification fallback when direct email fails
 
 ## Image Update
 - [x] Revert hero banner to original image

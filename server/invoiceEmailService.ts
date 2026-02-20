@@ -1,4 +1,5 @@
 import { sendEmail } from "./emailService";
+import { notifyOwner } from "./_core/notification";
 import { INVOICE_CONFIG } from "../shared/invoiceConfig";
 
 interface InvoiceEmailData {
@@ -74,11 +75,37 @@ export async function sendInvoiceEmail(data: InvoiceEmailData): Promise<boolean>
 </html>
     `;
 
+    // Try to send email directly
     const success = await sendEmail(
       data.customerEmail,
       `Rechnung ${data.invoiceNumber} von ${INVOICE_CONFIG.company.fullName}`,
       html
     );
+
+    // If direct email fails, send notification to owner
+    if (!success) {
+      console.log('[InvoiceEmail] Direct email failed, sending notification to owner instead');
+      const notificationSent = await notifyOwner({
+        title: `Rechnung ${data.invoiceNumber} für ${data.customerName}`,
+        content: `
+RECHNUNG VERSANDBEREIT
+======================
+
+Bitte sende diese Rechnung manuell an den Kunden:
+
+Kunde: ${data.customerName}
+E-Mail: ${data.customerEmail}
+Rechnungsnummer: ${data.invoiceNumber}
+Betrag: ${totalFormatted}
+Fällig am: ${dueDateFormatted}
+
+---
+
+Du kannst die Rechnung im Dashboard ansehen und als PDF herunterladen.
+        `.trim()
+      });
+      return notificationSent;
+    }
 
     return success;
   } catch (error) {

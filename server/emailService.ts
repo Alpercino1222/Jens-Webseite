@@ -17,11 +17,23 @@ export async function sendEmail(to: string, subject: string, htmlContent: string
     console.log(`[Email] API URL: ${process.env.BUILT_IN_FORGE_API_URL}`);
     console.log(`[Email] API Key present: ${!!process.env.BUILT_IN_FORGE_API_KEY}`);
     
-    const response = await fetch(`${process.env.BUILT_IN_FORGE_API_URL}/email/send`, {
+    // Use Connect RPC protocol like notification service
+    const baseUrl = process.env.BUILT_IN_FORGE_API_URL;
+    if (!baseUrl) {
+      console.error('[Email] BUILT_IN_FORGE_API_URL not configured');
+      return false;
+    }
+    
+    const normalizedBase = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
+    const endpoint = new URL("webdevtoken.v1.WebDevService/SendEmail", normalizedBase).toString();
+    
+    const response = await fetch(endpoint, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.BUILT_IN_FORGE_API_KEY}`,
+        "accept": "application/json",
+        "authorization": `Bearer ${process.env.BUILT_IN_FORGE_API_KEY}`,
+        "content-type": "application/json",
+        "connect-protocol-version": "1",
       },
       body: JSON.stringify({
         to,
