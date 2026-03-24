@@ -327,3 +327,6 @@
 ## Image Update
 - [x] Revert hero banner to original image
 - [x] Replace garden service section image with new garden worker photo
+
+## Cookie Banner
+- [x] Add DSGVO-compliant cookie consent banner to the website

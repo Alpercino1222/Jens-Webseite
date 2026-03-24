@@ -15,6 +15,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import { InvoicesPage } from "./pages/Invoices";
 import { InvoiceArchivePage } from "./pages/InvoiceArchive";
+import { CookieBanner } from "./components/CookieBanner";
 
 function Router() {
   return (
@@ -43,6 +44,7 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <Router />
+          <CookieBanner />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>
